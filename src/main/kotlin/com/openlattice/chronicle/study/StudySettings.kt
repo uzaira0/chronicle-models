@@ -3,6 +3,8 @@ package com.openlattice.chronicle.study
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.openlattice.chronicle.collection.AndroidDataCollectionSetting
 import com.openlattice.chronicle.collection.CollectionDefaults
+import com.openlattice.chronicle.timeusediary.TimeUseDiarySettings
+import java.time.ZoneId
 
 /**
  *
@@ -34,10 +36,11 @@ public class StudySettings @JsonCreator(mode = JsonCreator.Mode.DELEGATING) cons
     public fun appUsageSurvey(): AppUsageSurveySetting =
         get(StudySettingType.AppUsageSurvey) as? AppUsageSurveySetting ?: AppUsageSurveySetting()
 
+    public fun configuredTimeZone(): ZoneId? =
+        (get(StudySettingType.TimeUseDiary) as? TimeUseDiarySettings)?.timeZone?.let(ZoneId::of)
+
     /** The study time zone; survey days and exports use it. */
-    public fun timeZone(): java.time.ZoneId = java.time.ZoneId.of(
-        (get(StudySettingType.TimeUseDiary) as? com.openlattice.chronicle.timeusediary.TimeUseDiarySettings)?.timeZone ?: "UTC",
-    )
+    public fun timeZone(): ZoneId = configuredTimeZone() ?: ZoneId.of("UTC")
 
     public fun withdrawal(): StudyWithdrawalSetting =
         get(StudySettingType.Withdrawal) as? StudyWithdrawalSetting ?: StudyWithdrawalSetting()

@@ -1,5 +1,6 @@
 package com.openlattice.chronicle.participantaccess
 
+import com.fasterxml.jackson.annotation.JsonInclude
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.util.UUID
@@ -40,4 +41,10 @@ public data class ParticipantFormSessionResponse(
     /** Study participant-policy links, shown in the participant form footer. */
     val privacyPolicyUrl: String? = null,
     val withdrawalUrl: String? = null,
+    /** Calendar day in the study zone and the server instant used to compute it. */
+    val studyToday: LocalDate? = null,
+    val serverTime: OffsetDateTime? = null,
+    /** Configured study zone. Explicit null means the study has no configured zone. */
+    @get:JsonInclude(JsonInclude.Include.ALWAYS)
+    val studyTimeZone: String? = null,
 )
