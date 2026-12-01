@@ -7,6 +7,13 @@ import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.util.UUID
 
+/** Why the phone withheld a capture, reported without its identity or contents. */
+public enum class AndroidCaptureHoldReason {
+    ORIGINAL_AUTHORIZATION_MISSING,
+    CAPTURE_CLOCK_DISPUTED,
+    SERVER_REFUSED_CAPTURE,
+}
+
 /**
  * One bounded, redacted Android diagnostic occurrence: [count] equivalent failures at one instant.
  *
@@ -39,6 +46,8 @@ public data class AndroidUploadDiagnosticEvent(
     public val httpStatus: Int? = null,
     /** Bounded exception type without a stack trace. */
     public val errorType: String? = null,
+    /** For SAMPLE_QUARANTINED, the reason captures were held when the phone observed this count. */
+    public val captureHoldReason: AndroidCaptureHoldReason? = null,
 ) {
     init {
         require(runCatching { UUID.fromString(id) }.isSuccess) { "Diagnostic id must be a UUID" }
@@ -50,6 +59,9 @@ public data class AndroidUploadDiagnosticEvent(
         }
         require(httpStatus == null || httpStatus in 100..599) { "Invalid diagnostic HTTP status" }
         require(errorType == null || errorType.codePointCount(0, errorType.length) <= MAX_ERROR_TYPE_LENGTH) { "Diagnostic errorType is too long" }
+        require(captureHoldReason == null || issueCode == AndroidUploadIssueCode.SAMPLE_QUARANTINED.name) {
+            "A capture hold reason requires SAMPLE_QUARANTINED"
+        }
     }
 
     /** A code this build does not know, from a newer app, is stored as UNRECOGNIZED_ISSUE instead of refusing the batch. */
