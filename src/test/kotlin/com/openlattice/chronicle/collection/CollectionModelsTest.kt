@@ -2,6 +2,7 @@ package com.openlattice.chronicle.collection
 
 import com.openlattice.chronicle.android.AndroidSensorSetting
 import com.openlattice.chronicle.android.AndroidSensorType
+import com.openlattice.chronicle.sources.SourceDeviceType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -480,15 +481,37 @@ class CollectionModelsTest {
         assertTrue(ack.unavailableModules.isEmpty())
     }
 
-    @Test fun testAcknowledgmentRejectsUnavailableNonSensorModule() {
-        try {
-            CollectionAcknowledgment(
-                acknowledgedModules = emptySet(),
-                acknowledgedAt = OffsetDateTime.parse("2026-06-04T12:00:00Z"),
-                unavailableModules = setOf(CollectionModuleId.BATTERY_TELEMETRY),
+    @Test fun testAcknowledgmentCarriesUnavailableNonSensorModuleForTheServerToCheck() {
+        // The payload has no platform; the server checks it against the enrolled device's type.
+        val ack = CollectionAcknowledgment(
+            acknowledgedModules = setOf(CollectionModuleId.USAGE_EVENTS),
+            acknowledgedAt = OffsetDateTime.parse("2026-06-04T12:00:00Z"),
+            unavailableModules = setOf(CollectionModuleId.BATTERY_TELEMETRY, CollectionModuleId.DEVICE_LIFECYCLE),
+        )
+        assertEquals(setOf(CollectionModuleId.BATTERY_TELEMETRY, CollectionModuleId.DEVICE_LIFECYCLE), ack.unavailableModules)
+    }
+
+    @Test fun testIphoneMayReportEveryModuleItDoesNotCollectUnavailable() {
+        CollectionModuleId.entries.forEach { module ->
+            assertEquals(
+                "iOS $module",
+                module != CollectionModuleId.USAGE_EVENTS,
+                DeviceCollectionCapability.mayBeUnavailable(SourceDeviceType.Ios, module),
             )
-            fail("Expected rejection of unavailable non-sensor module")
-        } catch (e: IllegalArgumentException) { /* expected */ }
+        }
+    }
+
+    @Test fun testAndroidMayReportOnlyMissingSensorsUnavailable() {
+        CollectionModuleId.entries.forEach { module ->
+            assertEquals(
+                "Android $module",
+                SensorCollectionModules.isSensorModule(module),
+                DeviceCollectionCapability.mayBeUnavailable(SourceDeviceType.Android, module),
+            )
+        }
+        CollectionModuleId.entries.forEach { module ->
+            assertFalse(DeviceCollectionCapability.mayBeUnavailable(SourceDeviceType.None, module))
+        }
     }
 
     @Test fun testAcknowledgmentRejectsUnavailableDecisionOverlap() {

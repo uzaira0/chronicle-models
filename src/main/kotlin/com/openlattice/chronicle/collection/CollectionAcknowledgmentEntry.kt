@@ -28,7 +28,7 @@ public data class CollectionAcknowledgmentEntry(
     val acknowledgedAt: OffsetDateTime,
     /** The modules the participant **declined** in this snapshot. */
     val declinedModules: Set<CollectionModuleId> = emptySet(),
-    /** Study-enabled per-sensor modules physically unavailable on the reporting device. */
+    /** Study-enabled modules the reporting device cannot collect (see [DeviceCollectionCapability]). */
     val unavailableModules: Set<CollectionModuleId> = emptySet(),
     /** What produced this decision (enrollment / toggle / settings-change / withdrawal). */
     val trigger: ConsentTrigger = ConsentTrigger.ENROLLMENT,
@@ -55,9 +55,6 @@ public data class CollectionAcknowledgmentEntry(
         }
         require(declinedModules.intersect(unavailableModules).isEmpty()) {
             "A module cannot be both declined and unavailable in the same snapshot"
-        }
-        require(unavailableModules.all(SensorCollectionModules::isSensorModule)) {
-            "Only per-sensor hardware modules may be reported unavailable"
         }
         require(disclosureVersion == null || disclosureVersion.isNotBlank()) {
             "disclosureVersion must not be blank when supplied"

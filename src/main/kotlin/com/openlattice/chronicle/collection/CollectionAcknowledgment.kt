@@ -37,8 +37,10 @@ public data class CollectionAcknowledgment(
      */
     val declinedModules: Set<CollectionModuleId> = emptySet(),
     /**
-     * Study-enabled per-sensor modules that this device cannot collect because the physical
-     * sensor is absent. This is device-capability evidence, not a participant decision.
+     * Study-enabled modules that this device cannot collect: a hardware sensor an Android phone lacks, or any
+     * module the iPhone app does not collect. This is device-capability evidence, not a participant decision.
+     * Which modules a device may report is [DeviceCollectionCapability.mayBeUnavailable], checked by the server
+     * against the enrolled device's type.
      */
     val unavailableModules: Set<CollectionModuleId> = emptySet(),
     /** What produced this decision. Defaults to [ConsentTrigger.ENROLLMENT] for legacy payloads. */
@@ -74,9 +76,6 @@ public data class CollectionAcknowledgment(
         }
         require(declinedModules.intersect(unavailableModules).isEmpty()) {
             "A module cannot be both declined and unavailable in the same snapshot"
-        }
-        require(unavailableModules.all(SensorCollectionModules::isSensorModule)) {
-            "Only per-sensor hardware modules may be reported unavailable"
         }
         require(appVersion == null || appVersion.length <= MAX_APP_VERSION_UTF16_LENGTH) { "appVersion is too long" }
         require(decisionSeq == null || decisionSeq > 0) { "decisionSeq must be positive when supplied: $decisionSeq" }
