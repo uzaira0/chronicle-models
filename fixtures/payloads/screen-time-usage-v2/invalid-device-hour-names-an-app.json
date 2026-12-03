@@ -1,0 +1,18 @@
+{
+  "randomDeviceId" : "00000000-0000-4000-8000-0000000000d2",
+  "generatedAt" : "2026-07-01T12:00:00Z",
+  "participantId" : "fixture-participant-2",
+  "records" : [ {
+    "appName" : "Fixture App",
+    "capturedAt" : "2026-07-01T12:00:00Z",
+    "deviceModel" : "iPhone",
+    "durationSeconds" : 1500,
+    "id" : "00000000-0000-4000-8000-000000000211",
+    "observationEnd" : "2026-07-01T12:00:00Z",
+    "observationStart" : "2026-07-01T11:00:00Z",
+    "rowKind" : "deviceHour",
+    "timezoneIdentifier" : "UTC"
+  } ],
+  "schemaVersion" : 2,
+  "studyId" : "00000000-0000-4000-8000-00000000005d"
+}

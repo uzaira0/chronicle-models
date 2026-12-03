@@ -123,7 +123,8 @@ Required catalog fields:
 Initial fixture families should cover:
 
 - Android sensor data.
-- Screen Time usage.
+- Screen Time usage (record schema 1, `screen-time-usage`).
+- Screen Time usage with hour totals (record schema 2, `screen-time-usage-v2`).
 - Device settings.
 - Battery telemetry.
 - Interaction events.
@@ -142,3 +143,7 @@ Initial fixture families should cover:
 - Unknown values from API responses must not crash generated clients.
 - Generated consumers must expose active and all-known value lists separately.
 - Coordinated wire changes update OpenAPI, generators, fixtures, and app/server deployment together.
+- iOS Screen Time is the exception that cannot deploy together: installed servers keep older releases. Each
+  accepted upload reply carries `X-Chronicle-Screen-Time-Schema` (the highest record schema the server stores).
+  The app sends schema 2 shapes (`deviceHour`, `categoryHour`, the new fields) only to a server that named 2, and
+  the schema-1 shape to any other.

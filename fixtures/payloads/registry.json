@@ -40,6 +40,26 @@
       "notes": "Envelope DTO lives in chronicle-server (ScreenTimeUsageEnvelope, StudyV4Controller); the wire shape is produced by chronicle-ios ScreenTimeUsagePayload.swift. Each app and web-domain record becomes one ios_screen_time_usage row."
     },
     {
+      "family": "screen-time-usage-v2",
+      "collectionModuleId": null,
+      "payloadSchemaVersion": 2,
+      "jvmClass": null,
+      "fixtureFiles": [
+        "fixtures/payloads/screen-time-usage-v2/valid.json",
+        "fixtures/payloads/screen-time-usage-v2/invalid-device-hour-names-an-app.json",
+        "fixtures/payloads/screen-time-usage-v2/invalid-schema-one-envelope.json"
+      ],
+      "timeSemantics": "generatedAt/capturedAt/observationStart/observationEnd/firstPickupAt/longestActivityStart/longestActivityEnd/screenTimeUpdatedAt: ISO-8601 UTC, second precision (Swift JSONEncoder .iso8601); Swift encoder sorts keys and omits nil fields",
+      "scopingFields": [
+        "studyId",
+        "participantId",
+        "randomDeviceId"
+      ],
+      "backendHandler": "ScreenTimeUsageUploadService",
+      "backendTable": "ios_screen_time_usage",
+      "notes": "Record schema 2 of the same POST v4 .../ios/screen-time envelope: adds deviceHour rows (the whole phone's hour, with first pickup, longest activity and pickups without app activity) and categoryHour rows (one category's hour), plus screenTimeUpdatedAt and deviceModel on every row. The app sends it only to a server whose upload reply names schema 2 in X-Chronicle-Screen-Time-Schema; otherwise it sends the screen-time-usage (schema 1) shape."
+    },
+    {
       "family": "device-settings",
       "collectionModuleId": "device_settings",
       "payloadSchemaVersion": 1,

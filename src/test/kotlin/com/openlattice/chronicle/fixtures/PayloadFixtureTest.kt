@@ -52,7 +52,7 @@ class PayloadFixtureTest {
     @Test
     fun registryCoversAllDocRequiredFamilies() {
         val required = setOf(
-            "android-sensor-data", "screen-time-usage",
+            "android-sensor-data", "screen-time-usage", "screen-time-usage-v2",
             "device-settings", "battery-telemetry", "interaction-events",
             "app-audio-activity", "app-audio-content", "notification-activity",
             "sleep-events", "activity-recognition", "health-metrics",

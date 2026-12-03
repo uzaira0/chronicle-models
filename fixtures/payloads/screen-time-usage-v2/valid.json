@@ -1,0 +1,73 @@
+{
+  "randomDeviceId" : "00000000-0000-4000-8000-0000000000d2",
+  "generatedAt" : "2026-07-01T12:00:00Z",
+  "participantId" : "fixture-participant-2",
+  "records" : [ {
+    "capturedAt" : "2026-07-01T12:00:00Z",
+    "deviceModel" : "iPhone",
+    "durationSeconds" : 1500,
+    "firstPickupAt" : "2026-07-01T11:02:10Z",
+    "id" : "00000000-0000-4000-8000-000000000201",
+    "longestActivityEnd" : "2026-07-01T11:31:00Z",
+    "longestActivityStart" : "2026-07-01T11:12:30Z",
+    "observationEnd" : "2026-07-01T12:00:00Z",
+    "observationStart" : "2026-07-01T11:00:00Z",
+    "pickupsWithoutAppCount" : 2,
+    "rowKind" : "deviceHour",
+    "screenTimeUpdatedAt" : "2026-07-01T11:58:00Z",
+    "timezoneIdentifier" : "UTC"
+  }, {
+    "capturedAt" : "2026-07-01T12:00:00Z",
+    "categoryName" : "Social",
+    "deviceModel" : "iPhone",
+    "durationSeconds" : 900,
+    "id" : "00000000-0000-4000-8000-000000000202",
+    "observationEnd" : "2026-07-01T12:00:00Z",
+    "observationStart" : "2026-07-01T11:00:00Z",
+    "rowKind" : "categoryHour",
+    "screenTimeUpdatedAt" : "2026-07-01T11:58:00Z",
+    "timezoneIdentifier" : "UTC"
+  }, {
+    "bundleIdentifier" : "com.example.fixture",
+    "capturedAt" : "2026-07-01T12:00:00Z",
+    "categoryName" : "Social",
+    "deviceModel" : "iPhone",
+    "durationSeconds" : 900,
+    "id" : "00000000-0000-4000-8000-000000000203",
+    "notificationCount" : 3,
+    "observationEnd" : "2026-07-01T12:00:00Z",
+    "observationStart" : "2026-07-01T11:00:00Z",
+    "pickupCount" : 5,
+    "rowKind" : "application",
+    "screenTimeUpdatedAt" : "2026-07-01T11:58:00Z",
+    "timezoneIdentifier" : "UTC"
+  }, {
+    "bundleIdentifier" : "com.example.notifier",
+    "capturedAt" : "2026-07-01T12:00:00Z",
+    "categoryName" : "Productivity",
+    "deviceModel" : "iPhone",
+    "durationSeconds" : 0,
+    "id" : "00000000-0000-4000-8000-000000000204",
+    "notificationCount" : 4,
+    "observationEnd" : "2026-07-01T12:00:00Z",
+    "observationStart" : "2026-07-01T11:00:00Z",
+    "pickupCount" : 0,
+    "rowKind" : "application",
+    "screenTimeUpdatedAt" : "2026-07-01T11:58:00Z",
+    "timezoneIdentifier" : "UTC"
+  }, {
+    "capturedAt" : "2026-07-01T12:00:00Z",
+    "categoryName" : "Social",
+    "deviceModel" : "iPhone",
+    "durationSeconds" : 300,
+    "id" : "00000000-0000-4000-8000-000000000205",
+    "observationEnd" : "2026-07-01T12:00:00Z",
+    "observationStart" : "2026-07-01T11:00:00Z",
+    "rowKind" : "webDomain",
+    "screenTimeUpdatedAt" : "2026-07-01T11:58:00Z",
+    "timezoneIdentifier" : "UTC",
+    "webDomain" : "example.org"
+  } ],
+  "schemaVersion" : 2,
+  "studyId" : "00000000-0000-4000-8000-00000000005d"
+}
