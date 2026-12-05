@@ -56,7 +56,7 @@ Stop condition: A contract-only tranche changes Room entities, SQLCipher behavio
 
 Owner: `chronicle-models` owner.
 
-Risk: Generated active lists may include retired IDs from `CollectionModuleId.retiredIds`, making them selectable in UI or expected in backend active coverage.
+Risk: Generated active lists may include inactive source ids, making them selectable in UI or expected in backend active coverage.
 
 Mitigation: Export all-known, active, reserved, and retired lists separately. Add tests that retired IDs are decode-only and absent from defaults.
 

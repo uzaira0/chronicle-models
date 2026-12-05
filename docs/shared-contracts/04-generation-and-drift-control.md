@@ -51,11 +51,12 @@ discriminator match real wire output. The registry is embedded in the generated
 artifact as `contracts.fixtureRegistry`, which is intentionally not part of the
 LinkML mirror-key comparison.
 
-The generated artifact exports both raw module metadata and derived safety lists:
-`activeCollectionModuleIds`, `activeDefaultEnabledCollectionModuleIds`,
-`inactiveCollectionModuleIds`, and `androidSensorModuleIds`. Downstream consumers
-must use those lists instead of re-deriving active/default/decode-only behavior
-from privacy classes alone.
+The generated artifact exports both raw source metadata (`androidCollectionSources`,
+`iosCollectionSources`) and derived safety lists per platform: `active…`,
+`consentGated…`, `defaultEnabled…`, `intervalGated…` and `deviceDependent…CollectionSources`,
+plus `androidFlavoursSources`, `iosBuildsSources` and `androidSensorMappings`. Downstream
+consumers must use those lists instead of re-deriving active/default/decode-only
+behavior from privacy classes alone.
 
 ## Cross-Repo Check Commands
 

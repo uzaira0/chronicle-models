@@ -29,7 +29,7 @@ Web-owned presentation metadata:
 
 ### Web checks
 
-- Manual `CollectionModuleId` unions must be replaced by generated domain values where safe.
+- Manual source-id unions must be replaced by the generated `AndroidCollectionSource` and `IosCollectionSource` values.
 - Web labels/descriptions must have exhaustive coverage for active generated module IDs.
 - Zod schemas must be generated from or checked against canonical enum values.
 - UI defaults must consume generated default enablement and privacy metadata.
@@ -47,7 +47,7 @@ Status: complete. `chronicle-contracts.ts` supplies domain values and `scripts/c
 
 ### Required module contract matrix
 
-Backend must maintain a matrix for every active `CollectionModuleId`:
+Backend must maintain a matrix for every active collection source of either platform:
 
 | Field | Required meaning |
 | --- | --- |
@@ -71,7 +71,7 @@ Shared-row conventions established by the implemented matrix: `in_app_activity_c
 - Every active module has an ingestion/storage/export/RLS row or an explicit documented exception.
 - Every upload handler accepts canonical fixtures and rejects malformed fixtures.
 - Only active modules have ingestion handlers; removed collector IDs are absent from generated contracts.
-- Backend contract tests compare active `CollectionModuleId` values against handler/table/export/RLS matrix coverage.
+- Backend contract tests compare active collection sources against handler/table/export/RLS matrix coverage.
 - Implemented: `chronicle-server/src/test/kotlin/com/openlattice/chronicle/contract/CollectionModuleCoverageMatrixTest.kt` (static completeness, handler wiring, and export-lane checks; the companion DB test runs the full `db/migration` corpus on Testcontainers Postgres 16 and asserts tables, scoping/timestamp columns, idempotency constraints via `pg_constraint`, and RLS enable/force/policy via `pg_policies`).
 - Implemented: `PayloadFixtureIngestionTest.kt` drives canonical valid and malformed fixtures through production upload services, including Screen Time captures stored in `ios_screen_time_usage` (one row per capture key), and proves idempotent re-ingestion.
 

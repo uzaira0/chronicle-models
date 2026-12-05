@@ -1,0 +1,22 @@
+[
+  {
+    "recordId": "00000000-0000-4000-8000-000000001209",
+    "recordedAt": "2026-12-03T22:41:07+05:30",
+    "zone": "Asia/Kolkata",
+    "producerVersion": "1.0 (7)",
+    "level": 0.42,
+    "state": "charging",
+    "lowPowerMode": true,
+    "observedBy": "launch_snapshot"
+  },
+  {
+    "recordId": "00000000-0000-4000-8000-000000001210",
+    "recordedAt": "2026-12-03T22:45:00+05:30",
+    "zone": "Asia/Kolkata",
+    "producerVersion": "1.0 (7)",
+    "level": null,
+    "state": "unknown",
+    "lowPowerMode": false,
+    "observedBy": "notification"
+  }
+]

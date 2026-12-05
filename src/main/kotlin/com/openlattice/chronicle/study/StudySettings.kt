@@ -1,8 +1,7 @@
 package com.openlattice.chronicle.study
 
 import com.fasterxml.jackson.annotation.JsonCreator
-import com.openlattice.chronicle.collection.AndroidDataCollectionSetting
-import com.openlattice.chronicle.collection.CollectionDefaults
+import com.openlattice.chronicle.collection.CollectionSettings
 import com.openlattice.chronicle.timeusediary.TimeUseDiarySettings
 import java.time.ZoneId
 
@@ -18,9 +17,9 @@ public class StudySettings @JsonCreator(mode = JsonCreator.Mode.DELEGATING) cons
     init {
         require(
             StudySettingType.DataCollection !in settings ||
-                settings[StudySettingType.DataCollection] is AndroidDataCollectionSetting,
+                settings[StudySettingType.DataCollection] is CollectionSettings,
         ) {
-            "DataCollection requires generalized module settings"
+            "DataCollection requires per-platform collection settings"
         }
         require(StudySettingType.AppUsageSurvey !in settings || settings[StudySettingType.AppUsageSurvey] is AppUsageSurveySetting) {
             "AppUsageSurvey requires survey frequency settings"
@@ -29,9 +28,9 @@ public class StudySettings @JsonCreator(mode = JsonCreator.Mode.DELEGATING) cons
             "Invalid withdrawal setting"
         }
     }
-    public fun androidDataCollection(): AndroidDataCollectionSetting =
-        get(StudySettingType.DataCollection) as? AndroidDataCollectionSetting
-            ?: CollectionDefaults.androidDataCollectionSetting()
+    /** The DataCollection setting, or every source at its default when the study names none. */
+    public fun collection(): CollectionSettings =
+        get(StudySettingType.DataCollection) as? CollectionSettings ?: CollectionSettings.defaults()
 
     public fun appUsageSurvey(): AppUsageSurveySetting =
         get(StudySettingType.AppUsageSurvey) as? AppUsageSurveySetting ?: AppUsageSurveySetting()

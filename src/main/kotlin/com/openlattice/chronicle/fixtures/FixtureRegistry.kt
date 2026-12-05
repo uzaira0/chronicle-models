@@ -13,7 +13,7 @@ import java.io.File
  */
 public data class FixtureFamily(
     val family: String,
-    val collectionModuleId: String?,
+    val collectionSource: String?,
     val payloadSchemaVersion: Int,
     val jvmClass: String?,
     val fixtureFiles: List<String>,
@@ -34,11 +34,11 @@ public data class FixtureRegistry(
         private val mapper = ObjectMapper()
 
         /**
-         * Parses and validates registry JSON. [knownModuleIds] is the wire-id set
-         * from `CollectionModuleId`; a non-null `collectionModuleId` must be in it.
+         * Parses and validates registry JSON. [knownSourceIds] is the wire-id set of
+         * `AndroidCollectionSource` and `IosCollectionSource`; a non-null `collectionSource` must be in it.
          * Throws [IllegalArgumentException] on any malformed entry.
          */
-        public fun parse(json: String, knownModuleIds: Set<String>): FixtureRegistry {
+        public fun parse(json: String, knownSourceIds: Set<String>): FixtureRegistry {
             val root = mapper.readTree(json)
             require(root.isObject) { "Fixture registry root must be a JSON object" }
             val schemaVersion = root.path("schemaVersion").asText("")
@@ -49,7 +49,7 @@ public data class FixtureRegistry(
             require(familiesNode.isArray && familiesNode.size() > 0) {
                 "Fixture registry must declare a non-empty 'families' array"
             }
-            val families = familiesNode.map { parseFamily(it, knownModuleIds) }
+            val families = familiesNode.map { parseFamily(it, knownSourceIds) }
             val names = families.map { it.family }
             require(names.size == names.toSet().size) {
                 "Fixture registry family names must be unique: ${names.groupBy { it }.filterValues { it.size > 1 }.keys}"
@@ -58,10 +58,10 @@ public data class FixtureRegistry(
         }
 
         /** [parse] plus on-disk checks: every fixtureFile must exist under [repoRoot]. */
-        public fun load(repoRoot: File, knownModuleIds: Set<String>): FixtureRegistry {
+        public fun load(repoRoot: File, knownSourceIds: Set<String>): FixtureRegistry {
             val registryFile = File(repoRoot, "fixtures/payloads/registry.json")
             require(registryFile.isFile) { "Missing fixture registry: $registryFile" }
-            val registry = parse(registryFile.readText(), knownModuleIds)
+            val registry = parse(registryFile.readText(), knownSourceIds)
             registry.families.forEach { family ->
                 family.fixtureFiles.forEach { path ->
                     require(File(repoRoot, path).isFile) {
@@ -72,17 +72,17 @@ public data class FixtureRegistry(
             return registry
         }
 
-        private fun parseFamily(node: JsonNode, knownModuleIds: Set<String>): FixtureFamily {
+        private fun parseFamily(node: JsonNode, knownSourceIds: Set<String>): FixtureFamily {
             require(node.isObject) { "Fixture family entry must be a JSON object: $node" }
             val family = node.path("family").asText("")
             require(KEBAB_CASE.matches(family)) { "Fixture family name must be kebab-case: '$family'" }
 
-            val moduleNode = node.path("collectionModuleId")
-            require(!moduleNode.isMissingNode) { "Family '$family' must declare collectionModuleId (id or null)" }
-            val moduleId = if (moduleNode.isNull) null else moduleNode.asText()
-            if (moduleId != null) {
-                require(moduleId in knownModuleIds) {
-                    "Family '$family' references unknown CollectionModuleId: '$moduleId'"
+            val sourceNode = node.path("collectionSource")
+            require(!sourceNode.isMissingNode) { "Family '$family' must declare collectionSource (id or null)" }
+            val sourceId = if (sourceNode.isNull) null else sourceNode.asText()
+            if (sourceId != null) {
+                require(sourceId in knownSourceIds) {
+                    "Family '$family' references unknown collection source: '$sourceId'"
                 }
             }
 
@@ -124,7 +124,7 @@ public data class FixtureRegistry(
 
             return FixtureFamily(
                 family = family,
-                collectionModuleId = moduleId,
+                collectionSource = sourceId,
                 payloadSchemaVersion = versionNode.asInt(),
                 jvmClass = jvmClass,
                 fixtureFiles = files,

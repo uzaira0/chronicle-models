@@ -1,0 +1,11 @@
+[
+  {
+    "recordId": "00000000-0000-4000-8000-000000001204",
+    "recordedAt": "2026-12-03T22:41:07+05:30",
+    "zone": "Asia/Kolkata",
+    "producerVersion": "1.0 (7)",
+    "kind": "lock",
+    "state": "on",
+    "observedBy": "notification"
+  }
+]

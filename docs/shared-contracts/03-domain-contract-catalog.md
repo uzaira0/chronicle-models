@@ -6,9 +6,9 @@ This catalog names each shared concept, its canonical owner, required consumers,
 
 | Concept family | Canonical owner | Required consumers |
 | --- | --- | --- |
-| Collection module IDs and state | `chronicle-models/src/main/kotlin/com/openlattice/chronicle/collection/CollectionModuleId.kt` | Android, iOS generated contracts, web generated domain constants, backend contract tests |
-| Privacy classes and defaults | `chronicle-models/src/main/kotlin/com/openlattice/chronicle/collection/CollectionPrivacyClass.kt`, `CollectionDefaults.kt`, module metadata in `CollectionModuleId.kt` | Android settings, iOS settings, web study configuration, backend/export policy tests |
-| Android sensor types and mapping | `chronicle-models/src/main/kotlin/com/openlattice/chronicle/android/AndroidSensorType.kt`, `chronicle-models/src/main/kotlin/com/openlattice/chronicle/collection/SensorCollectionModules.kt` | Android collection modules, web configuration UI, backend Android sensor ingestion tests |
+| Collection sources and state | `ontology/chronicle.linkml.yaml` enums `AndroidCollectionSource` and `IosCollectionSource`, generated into `AndroidCollectionSource.kt` and `IosCollectionSource.kt` | Android, iOS generated contracts, web generated domain constants, backend contract tests |
+| Privacy classes and defaults | The ontology's `CollectionPrivacyClass` and each source's `defaultEnabled`, generated into `CollectionPrivacyClass.kt` and the source enums; `CollectionSettings` fills omitted sources from them | Android settings, iOS settings, web study configuration, backend/export policy tests |
+| Android sensor types and mapping | `chronicle-models/src/main/kotlin/com/openlattice/chronicle/android/AndroidSensorType.kt` and each `android_sensor_*` source's `androidSensorType` annotation (`AndroidCollectionSource.forSensor`) | Android collection sources, web configuration UI, backend Android sensor ingestion tests |
 | Study feature IDs | `chronicle-models/src/main/kotlin/com/openlattice/chronicle/study/StudyFeature.kt` | Web feature UI, backend study behavior, mobile study settings |
 | Participation/export/lifecycle/status enums | `chronicle-models/src/main/java/com/openlattice/chronicle/data/ParticipationStatus.java`, `StudyLifecycleStatus.kt`, `ParticipantDataType.kt` | Web operations state, backend study APIs, generated mobile API/domain types |
 | Consent triggers and data disposition | `ConsentTrigger.kt`, `CollectionDataDisposition.kt` | Web consent/admin UI, backend enforcement/export, mobile participation flows |
@@ -16,48 +16,48 @@ This catalog names each shared concept, its canonical owner, required consumers,
 | iOS Screen Time captures | `chronicle-server/.../storage/ScreenTimeUsageCaptures.kt`, `ScreenTimeUsageUploadService.kt` | Bare iOS upload, export, survey usage; [column dictionary](../../../docs/PILOT-DATA.md#ios-screen-time) |
 | Database tables/RLS/export behavior | `chronicle-server/src/main/resources/db/migration/` and backend services | Backend ingestion, streamed exports, contract tests only |
 
-## Collection Module IDs
+## Collection Sources
 
-`CollectionModuleId` values are stable external IDs. The canonical states are:
+Each source is one platform API on one platform (`android_*`, `ios_*`), with its own upload path, request schema, table and export type; see `docs/design/per-platform-collection-sources.md` in the root repository. Source ids are stable external IDs. The canonical states are:
 
 | State | Source rule | Consumer behavior |
 | --- | --- | --- |
-| Active | `active = true` in `CollectionModuleId.kt` and included by `activeModules`. | May appear in generated active lists, settings UI, backend ingestion matrices, and export eligibility checks. |
+| Active | `active: true` in the ontology, so `active = true` in the generated enum and included by `activeSources`. | May appear in generated active lists, settings UI, backend ingestion matrices, and export eligibility checks. |
 | Reserved/inactive | Present with `active = false`. | May be decoded and documented but must not be enabled by defaults or UI unless a future ADR activates it. |
 
-Active module metadata must include:
+Active source metadata must include:
 
 - Stable ID.
 - Privacy class.
-- Default enablement override when present.
-- Platform applicability when derivable from mappings.
+- Default enablement (`defaultEnabled`), never true for a privacy class that is off by default.
+- The builds that collect it (Android `flavours`, iOS `builds`) and the per-source settings it accepts (`options`).
 - Fixture family when payload upload exists.
 
 ## Privacy Classes and Defaults
 
-Canonical source: `CollectionPrivacyClass.kt`, `CollectionDefaults.kt`, and per-module metadata in `CollectionModuleId.kt`.
+Canonical source: the ontology's `CollectionPrivacyClass` and per-source `defaultEnabled`, generated into `CollectionPrivacyClass.kt` and the source enums.
 
 Required exported fields:
 
 - Privacy class ID.
 - Default-enabled value.
-- Module-specific default override.
+- Source-specific default.
 - Policy note for whether consent or sensitive handling is expected.
 
-Web may own display labels and explanatory copy but must prove exhaustive coverage for every active generated module ID.
+Web may own display labels and explanatory copy but must prove exhaustive coverage for every active generated source ID.
 
 ## Android Sensor Types and Mapping
 
 Canonical source:
 
 - `chronicle-models/src/main/kotlin/com/openlattice/chronicle/android/AndroidSensorType.kt`
-- `chronicle-models/src/main/kotlin/com/openlattice/chronicle/collection/SensorCollectionModules.kt`
+- The `androidSensorType` and `sensorDisplayOrder` annotations of each `android_sensor_*` source in the ontology
 
 Required exported fields:
 
 - Android sensor type ID.
-- Mapped collection module ID.
-- Active state of each mapped sensor module.
+- Mapped collection source ID.
+- Active state of each mapped sensor source.
 - Display order contract for deterministic admin/configuration surfaces.
 
 Android runtime adapters remain native. Generated web/iOS values must not imply that non-Android platforms support Android sensor collection.

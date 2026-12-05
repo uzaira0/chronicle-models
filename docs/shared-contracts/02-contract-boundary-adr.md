@@ -16,13 +16,13 @@ The refactor needs hard ownership boundaries before any code changes.
 
 `chronicle-models` is the canonical owner for:
 
-- Domain IDs such as `CollectionModuleId`, study feature IDs, consent triggers, data disposition IDs, and lifecycle/status enum values.
+- Domain IDs such as `AndroidCollectionSource` and `IosCollectionSource`, study feature IDs, consent triggers, data disposition IDs, and lifecycle/status enum values.
 - Domain DTO semantics where values are not specifically HTTP-path ownership.
 - Collection module metadata: active/reserved/retired state, privacy class, default enablement, sensor-module mapping, and fixture names.
 - Enum stability rules, including decode-only retired values and unknown-value handling expectations.
 - Payload fixture names and schema-version registry for cross-language parity.
 
-Evidence: `CollectionModuleId.kt`, `SensorCollectionModules.kt`, `AndroidSensorType.kt`, `SensorType.kt`, `CollectionPrivacyClass.kt`, `CollectionDefaults.kt`, `CollectionDataDisposition.kt`, `ConsentTrigger.kt`, and `StudyFeature.kt`.
+Evidence: `AndroidCollectionSource.kt` and `IosCollectionSource.kt` (generated from the ontology), `AndroidSensorType.kt`, `SensorType.kt`, `CollectionPrivacyClass.kt`, `CollectionSettings.kt`, `CollectionDataDisposition.kt`, `ConsentTrigger.kt`, and `StudyFeature.kt`.
 
 ### `chronicle-api/chronicle.yaml` owns HTTP contracts
 

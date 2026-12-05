@@ -345,250 +345,47 @@ class CollectionSerializationTest {
         assertEquals(minimal, roundTrip(minimal, AndroidDeviceSettingsEvent::class.java))
     }
 
-    @Test fun testModuleSettingRoundTrip() {
-        val s = CollectionModuleSetting(
+    @Test fun testSourceSettingsRoundTripInJsonAndSmile() {
+        val android = AndroidSourceSetting(
             enabled = true,
-            collectionCadence = CollectionCadence(60L, 5L),
-            sensorPolicy = AndroidSensorSetting(sensors = setOf(AndroidSensorType.accelerometer)),
+            required = true,
+            sensorPolicy = AndroidSensorSetting(sensors = setOf(AndroidSensorType.gyroscope), samplingRateHz = 20),
+            consentEpoch = 3,
         )
-        assertEquals(s, roundTrip(s, CollectionModuleSetting::class.java))
+        assertEquals(android, roundTrip(android, AndroidSourceSetting::class.java))
+        val sensorText = json.writeValueAsString(android)
+        assertFalse("the spec's AndroidSensorSetting carries no type id: $sensorText", sensorText.contains("@class"))
+        val ios = IosSourceSetting(enabled = true, soundClassificationPolicy = IosSoundClassificationPolicy(10, 600))
+        assertEquals(ios, roundTrip(ios, IosSourceSetting::class.java))
+        val text = json.writeValueAsString(IosSourceSetting(enabled = false))
+        assertFalse("absent options are not written: $text", text.contains("Policy") || text.contains("healthKit"))
     }
 
-    @Test fun testRemovedCapturePolicyIsIgnoredAndNeverPublished() {
-        val removedPolicyPayload = """{
-            "enabled":true,
-            "audioCapturePolicy":{
-                "captureWindowSeconds":30,
-                "captureIntervalSeconds":600,
-                "maxDailyCaptureMinutes":60,
-                "gateOnForegroundMedia":true,
-                "excludedAppPackages":["example.private.app"]
-            }
-        }""".trimIndent()
-
-        val decoded = json.readValue(removedPolicyPayload, CollectionModuleSetting::class.java)
-        assertTrue(decoded.enabled)
-
-        val constructed = CollectionModuleSetting(enabled = true)
-        val serialized = json.writeValueAsString(constructed)
-        assertFalse(serialized.contains("audioCapturePolicy"))
-        assertFalse(serialized.contains("captureWindowSeconds"))
-        assertTrue(json.readValue(serialized, CollectionModuleSetting::class.java).enabled)
-    }
-
-    /** Settings stored before the disposition was retired still decode; the stale field is ignored. */
-    @Test fun testRetiredDispositionAndUploadPolicyFieldsAreIgnored() {
-        val payload = """{"enabled":false,"disableDisposition":"discard_and_stop","uploadCadence":{"intervalSeconds":60},
-            "batteryPolicy":{"minLevelPercent":200},"networkPolicy":{"requireUnmetered":true}}"""
-        assertEquals(CollectionModuleSetting(enabled = false), json.readValue(payload, CollectionModuleSetting::class.java))
-    }
-
-    @Test fun testCollectionAcknowledgmentRoundTrip() {
-        val ack = CollectionAcknowledgment(
-            acknowledgedModules = setOf(
-                CollectionModuleId.SENSOR_ACCELEROMETER,
-                CollectionModuleId.BATTERY_TELEMETRY,
-            ),
-            acknowledgedAt = OffsetDateTime.parse("2026-06-04T12:00:00Z"),
-            unavailableModules = setOf(CollectionModuleId.SENSOR_GYROSCOPE),
-            appVersion = "1.2.3",
-            settingsVersion = 7,
-            disclosureVersion = "consent-2026-08-17",
-            manifestDigest = "a".repeat(64),
+    @Test fun testCollectionSettingsRoundTripInJsonAndSmile() {
+        val settings = CollectionSettings(
+            android = AndroidCollectionSection(mapOf(
+                AndroidCollectionSource.BATTERY to AndroidSourceSetting(enabled = true, collectionCadence = CollectionCadence(1800)),
+                AndroidCollectionSource.HEALTH_CONNECT to AndroidSourceSetting(enabled = true,
+                    healthConnectRecordTypes = setOf(HealthConnectRecordType.STEPS)),
+            )),
+            ios = IosCollectionSection(mapOf(IosCollectionSource.PEDOMETER to IosSourceSetting(enabled = true))),
+            settingsVersion = 9,
         )
-        assertEquals(ack, roundTrip(ack, CollectionAcknowledgment::class.java))
-    }
-
-    @Test fun testCollectionAcknowledgmentEntryRoundTrip() {
-        val entry = CollectionAcknowledgmentEntry(
-            id = UUID.fromString("00000000-0000-0000-0000-000000000001"),
-            studyId = UUID.fromString("00000000-0000-0000-0000-000000000002"),
-            participantId = "participant-1",
-            sourceRandomDeviceId = "device-1",
-            acknowledgedModules = setOf(CollectionModuleId.USAGE_EVENTS),
-            acknowledgedAt = OffsetDateTime.parse("2026-06-04T12:00:00Z"),
-            unavailableModules = setOf(CollectionModuleId.SENSOR_GYROSCOPE),
-            recordedAt = OffsetDateTime.parse("2026-06-04T12:00:05Z"),
-            appVersion = null,
-            settingsVersion = 7,
-            disclosureVersion = "consent-2026-08-17",
-            manifestDigest = "a".repeat(64),
-        )
-        assertEquals(entry, roundTrip(entry, CollectionAcknowledgmentEntry::class.java))
-    }
-
-    @Test fun testAcknowledgmentModuleIdsSerializeAsWireStrings() {
-        val ack = CollectionAcknowledgment(
-            acknowledgedModules = setOf(CollectionModuleId.SENSOR_ACCELEROMETER),
-            acknowledgedAt = OffsetDateTime.parse("2026-06-04T12:00:00Z"),
-        )
-        assertTrue(json.writeValueAsString(ack).contains("sensor_accelerometer"))
-    }
-
-    @Test fun testModuleSettingRequiredRoundTrips() {
-        val s = CollectionModuleSetting(enabled = true, required = true)
-        val restored = roundTrip(s, CollectionModuleSetting::class.java)
-        assertEquals(s, restored)
-        assertTrue(restored.required)
-    }
-
-    @Test fun testModuleSettingRequiredDefaultsFalseWhenOmitted() {
-        val restored = json.readValue("""{"enabled":true}""", CollectionModuleSetting::class.java)
-        assertFalse("a payload without `required` is optional", restored.required)
-    }
-
-    @Test fun testAcknowledgmentDecisionSnapshotRoundTrips() {
-        val ack = CollectionAcknowledgment(
-            acknowledgedModules = setOf(CollectionModuleId.USAGE_EVENTS),
-            acknowledgedAt = OffsetDateTime.parse("2026-06-10T12:00:00Z"),
-            declinedModules = setOf(CollectionModuleId.BATTERY_TELEMETRY),
-            trigger = ConsentTrigger.PARTICIPANT_TOGGLE,
-        )
-        assertEquals(ack, roundTrip(ack, CollectionAcknowledgment::class.java))
-    }
-
-    @Test fun testAcknowledgmentOmittedOptionalFieldsUseEnrollmentDefaults() {
-        val fixture = """{"acknowledgedModules":["usage_events"],"acknowledgedAt":"2026-06-10T12:00:00Z"}"""
-        val restored = json.readValue(fixture, CollectionAcknowledgment::class.java)
-        assertTrue(restored.declinedModules.isEmpty())
-        assertTrue(restored.unavailableModules.isEmpty())
-        assertEquals(ConsentTrigger.ENROLLMENT, restored.trigger)
-    }
-
-    @Test fun testAcknowledgmentEntryDecisionRoundTrips() {
-        val entry = CollectionAcknowledgmentEntry(
-            id = UUID.fromString("00000000-0000-0000-0000-000000000001"),
-            studyId = UUID.fromString("00000000-0000-0000-0000-000000000002"),
-            participantId = "p-1",
-            sourceRandomDeviceId = "d-1",
-            acknowledgedModules = setOf(CollectionModuleId.USAGE_EVENTS),
-            acknowledgedAt = OffsetDateTime.parse("2026-06-10T12:00:00Z"),
-            declinedModules = setOf(CollectionModuleId.SENSOR_LIGHT),
-            trigger = ConsentTrigger.SETTINGS_CHANGE,
-            recordedAt = OffsetDateTime.parse("2026-06-10T12:00:05Z"),
-        )
-        assertEquals(entry, roundTrip(entry, CollectionAcknowledgmentEntry::class.java))
-    }
-
-    @Test fun testPureDeclineSnapshotIsValid() {
-        val ack = CollectionAcknowledgment(
-            acknowledgedModules = emptySet(),
-            acknowledgedAt = OffsetDateTime.parse("2026-06-10T12:00:00Z"),
-            declinedModules = setOf(CollectionModuleId.BATTERY_TELEMETRY),
-            trigger = ConsentTrigger.PARTICIPANT_TOGGLE,
-        )
-        assertEquals(ack, roundTrip(ack, CollectionAcknowledgment::class.java))
-    }
-
-    
-
-    @Test fun testAggregateRoundTrip() {
-        val setting = CollectionDefaults.androidDataCollectionSetting()
-        assertEquals(setting, roundTrip(setting, AndroidDataCollectionSetting::class.java))
-    }
-
-    @Test fun testModuleIdSerializesAsStableString() {
-        val text = json.writeValueAsString(CollectionModuleId.SENSOR_ACCELEROMETER)
-        assertEquals(json.writeValueAsString(CollectionModuleId.SENSOR_ACCELEROMETER.id), text)
-    }
-
-    // ===== Polymorphic StudySetting (de)serialization =====
-
-    @Test fun testDataCollectionRejectsADeviceWideSensorPolicy() {
-        assertThrows(IllegalArgumentException::class.java) {
-            StudySettings(mapOf(StudySettingType.DataCollection to AndroidSensorSetting.NO_SENSORS))
-        }
-    }
-
-    @Test fun testAggregateRoundTripsAsPolymorphicStudySetting() {
-        val original: StudySetting = CollectionDefaults.androidDataCollectionSetting()
-        val text = json.writeValueAsString(original)
-        assertTrue(
-            "polymorphic payload must carry the @class discriminator",
-            text.contains(AndroidDataCollectionSetting::class.java.name),
-        )
-        val restored = json.readValue(text, StudySetting::class.java)
-        assertTrue(restored is AndroidDataCollectionSetting)
-        assertEquals(original, restored)
-    }
-
-    @Test fun testStudySettingsMapWithDataCollectionRoundTrips() {
-        val settings = StudySettings(
-            mapOf(StudySettingType.DataCollection to CollectionDefaults.androidDataCollectionSetting()),
-        )
+        assertEquals(settings, roundTrip(settings, CollectionSettings::class.java))
         val text = json.writeValueAsString(settings)
-        val restored = json.readValue(text, object : TypeReference<StudySettings>() {})
-        assertEquals(settings, restored)
+        assertTrue(text, text.contains("\"android_health_connect\"") && text.contains("\"steps\""))
+        assertEquals(settings, json.readValue(text, StudySetting::class.java))
+        val map = StudySettings(mapOf(StudySettingType.DataCollection to settings))
+        assertEquals(map, json.readValue(json.writeValueAsString(map), object : TypeReference<StudySettings>() {}))
     }
 
-    // ===== Per-module sensor policy =====
-
-    @Test fun testSensorPolicyJsonRoundTrips() {
-        val fixture = AndroidSensorSetting(
-            sensors = setOf(AndroidSensorType.accelerometer, AndroidSensorType.gyroscope),
-            samplingRateHz = 10,
-            dutyCycleActiveSeconds = 20,
-            dutyCyclePeriodSeconds = 200,
-        )
-        val text = json.writeValueAsString(fixture)
-        assertEquals(fixture, json.readValue(text, AndroidSensorSetting::class.java))
-    }
-
-
-    // ===== Tolerant deserialization =====
-
-    @Test fun testUnknownModuleIdDoesNotCrashDeserialization() {
-        val payload = """
-            {
-              "@class":"${AndroidDataCollectionSetting::class.java.name}",
-              "version":1,
-              "modules":{
-                "usage_events":{"enabled":true},
-                "totally_unknown_module":{"enabled":true}
-              }
-            }
-        """.trimIndent()
-        val restored = json.readValue(payload, AndroidDataCollectionSetting::class.java)
-        assertEquals(setOf(CollectionModuleId.USAGE_EVENTS), restored.modules.keys)
-    }
-
-    @Test fun testUnknownTopLevelFieldIgnored() {
-        val payload = """
-            {
-              "@class":"${AndroidDataCollectionSetting::class.java.name}",
-              "version":1,
-              "modules":{},
-              "futureUnknownField":"ignored"
-            }
-        """.trimIndent()
-        val restored = json.readValue(payload, AndroidDataCollectionSetting::class.java)
-        assertTrue(restored.modules.isEmpty())
-    }
-
-    @Test fun testDuplicateModuleEntriesNormalizeDeterministically() {
-        // A JSON object with a repeated key — last value wins, deterministically.
-        val payload = """
-            {
-              "@class":"${AndroidDataCollectionSetting::class.java.name}",
-              "version":1,
-              "modules":{
-                "usage_events":{"enabled":true},
-                "usage_events":{"enabled":false}
-              }
-            }
-        """.trimIndent()
-        val restored = json.readValue(payload, AndroidDataCollectionSetting::class.java)
-        assertEquals(1, restored.modules.size)
-        assertFalse(restored.modules.getValue(CollectionModuleId.USAGE_EVENTS).enabled)
-    }
-
-    @Test fun testMissingModulesDefaultsToEmpty() {
-        val payload = """
-            {"@class":"${AndroidDataCollectionSetting::class.java.name}","version":2}
-        """.trimIndent()
-        val restored = json.readValue(payload, AndroidDataCollectionSetting::class.java)
-        assertTrue(restored.modules.isEmpty())
-        assertEquals(2, restored.version)
+    @Test fun testAcknowledgmentsRoundTripInJsonAndSmile() {
+        val android = AndroidCollectionAcknowledgment(AndroidFlavour.research, setOf(AndroidCollectionSource.SLEEP_SEGMENTS),
+            OffsetDateTime.parse("2026-12-03T08:00:00+01:00"), appVersion = "95")
+        assertEquals(android, roundTrip(android, AndroidCollectionAcknowledgment::class.java))
+        val entry = CollectionAcknowledgmentEntry.from(android, UUID.randomUUID(), "p", "d",
+            recordedAt = OffsetDateTime.parse("2026-12-03T07:00:01Z"))
+        assertEquals(entry, roundTrip(entry, CollectionAcknowledgmentEntry::class.java))
     }
 
     // ===== Validation surfaces through deserialization =====
@@ -602,39 +399,25 @@ class CollectionSerializationTest {
     }
 
     @Test
-    fun testNegativeSamplingRateRejectedDuringDeserialization() {
-        val payload = """
-            {"enabled":true,"sensorPolicy":{"sensors":[],"samplingRateHz":-10,
-            "dutyCycleActiveSeconds":30,"dutyCyclePeriodSeconds":300}}
-        """.trimIndent()
-        assertThrows(Exception::class.java) {
-            json.readValue(payload, CollectionModuleSetting::class.java)
+    fun testUnsafeSensorPolicyRejectedDuringDeserialization() {
+        listOf(
+            """{"enabled":true,"sensorPolicy":{"sensors":[],"samplingRateHz":-10}}""",
+            """{"enabled":true,"sensorPolicy":{"sensors":[],"dutyCycleActiveSeconds":500,"dutyCyclePeriodSeconds":300}}""",
+        ).forEach { payload ->
+            assertThrows(Exception::class.java) { json.readValue(payload, AndroidSourceSetting::class.java) }
         }
     }
-
-    @Test
-    fun testDutyActiveExceedingPeriodRejectedDuringDeserialization() {
-        val payload = """
-            {"enabled":true,"sensorPolicy":{"sensors":[],"samplingRateHz":5,
-            "dutyCycleActiveSeconds":500,"dutyCyclePeriodSeconds":300}}
-        """.trimIndent()
-        assertThrows(Exception::class.java) {
-            json.readValue(payload, CollectionModuleSetting::class.java)
-        }
-    }
-
-    
 
     // ===== Secret-leakage guards =====
 
-    
-
     @Test fun testSettingDtosNeverSerializeSecretFields() {
-        val setting = CollectionDefaults.androidDataCollectionSetting()
-        val text = json.writeValueAsString(setting).lowercase()
-        assertFalse(text.contains("apikey"))
-        assertFalse(text.contains("signingsecret"))
-        assertFalse(text.contains("participantid"))
-        assertFalse(text.contains("password"))
+        val settings = CollectionSettings.defaults()
+        listOf(settings, settings.androidProjection(), settings.iosProjection()).forEach { value ->
+            val text = json.writeValueAsString(value).lowercase()
+            assertFalse(text.contains("apikey"))
+            assertFalse(text.contains("signingsecret"))
+            assertFalse(text.contains("participantid"))
+            assertFalse(text.contains("password"))
+        }
     }
 }

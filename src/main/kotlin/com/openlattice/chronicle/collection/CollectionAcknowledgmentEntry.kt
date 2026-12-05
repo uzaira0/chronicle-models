@@ -4,32 +4,27 @@ import java.time.OffsetDateTime
 import java.util.UUID
 
 /**
- * One append-only record in a study's participant collection-acknowledgment trail —
- * persisted server-side when a device POSTs a [CollectionAcknowledgment], and surfaced
- * to researchers alongside the immutable settings audit.
+ * One append-only record in a study's participant collection-acknowledgment trail, persisted when a device POSTs a
+ * [PlatformCollectionAcknowledgment] and shown to researchers beside the settings audit. Every source in one entry
+ * belongs to [platform], and [build] is one of that platform's builds.
  *
- * Two timestamps are kept deliberately distinct:
- * - [recordedAt] — the **server-stamped** authoritative receipt time; this is the
- *   tamper-evident anchor for "when each participant was made aware of and accepted"
- *   a module.
- * - [acknowledgedAt] — the **device-reported** time, carried through for diagnostics
- *   but never trusted as authoritative (a device clock is spoofable).
- *
- * @author uzaira0
+ * Two timestamps are kept apart: [recordedAt] is the server-stamped receipt time (the audit anchor), and
+ * [acknowledgedAt] is the advisory device-reported time.
  */
 public data class CollectionAcknowledgmentEntry(
     val id: UUID = UUID.randomUUID(),
     val studyId: UUID,
     val participantId: String,
     val sourceRandomDeviceId: String,
-    /** The modules the participant **accepted** in this snapshot. */
-    val acknowledgedModules: Set<CollectionModuleId>,
+    val platform: CollectionPlatform,
+    /** The reporting build: an [AndroidFlavour] name for android, an [IosBuild] name for ios. */
+    val build: String,
+    val acknowledgedSources: Set<CollectionSource>,
     /** Device-reported acknowledgment time (advisory). */
     val acknowledgedAt: OffsetDateTime,
-    /** The modules the participant **declined** in this snapshot. */
-    val declinedModules: Set<CollectionModuleId> = emptySet(),
-    /** Study-enabled modules the reporting device cannot collect (see [DeviceCollectionCapability]). */
-    val unavailableModules: Set<CollectionModuleId> = emptySet(),
+    val declinedSources: Set<CollectionSource> = emptySet(),
+    /** Study-enabled sources the reporting device cannot collect (see [DeviceCollectionCapability]). */
+    val unavailableSources: Set<CollectionSource> = emptySet(),
     /** What produced this decision (enrollment / toggle / settings-change / withdrawal). */
     val trigger: ConsentTrigger = ConsentTrigger.ENROLLMENT,
     /** Server-stamped authoritative receipt time (the audit anchor). */
@@ -44,30 +39,46 @@ public data class CollectionAcknowledgmentEntry(
     /** The phone's decision sequence number; the server assigns the next one for a client that sends none. */
     val decisionSeq: Long? = null,
     /** Current upload consent, computed by the server when researchers read the history. */
-    val currentConsentedModules: Set<CollectionModuleId> = emptySet(),
+    val currentConsentedSources: Set<CollectionSource> = emptySet(),
 ) {
     init {
-        require(acknowledgedModules.intersect(declinedModules).isEmpty()) {
-            "A module cannot be both accepted and declined in the same snapshot"
+        require(build in platform.buildNames) { "$build is not a ${platform.name} build" }
+        (acknowledgedSources + declinedSources + unavailableSources + currentConsentedSources).forEach { source ->
+            require(source.platform == platform) { "${source.id} is not a ${platform.name} source" }
         }
-        require(acknowledgedModules.intersect(unavailableModules).isEmpty()) {
-            "A module cannot be both accepted and unavailable in the same snapshot"
-        }
-        require(declinedModules.intersect(unavailableModules).isEmpty()) {
-            "A module cannot be both declined and unavailable in the same snapshot"
-        }
-        require(disclosureVersion == null || disclosureVersion.isNotBlank()) {
-            "disclosureVersion must not be blank when supplied"
-        }
-        require(manifestDigest == null || MANIFEST_DIGEST.matches(manifestDigest)) {
-            "manifestDigest must be a lowercase SHA-256 hex digest when supplied"
-        }
-        require((disclosureVersion == null) == (manifestDigest == null)) {
-            "disclosureVersion and manifestDigest must be supplied together"
-        }
+        requireDisjointDecisions(acknowledgedSources, declinedSources, unavailableSources)
+        requireDisclosure(disclosureVersion, manifestDigest)
     }
 
-    private companion object {
-        val MANIFEST_DIGEST: Regex = Regex("^[0-9a-f]{64}$")
+    public companion object {
+        /** The trail entry for [acknowledgment] as the server records it. */
+        @JvmStatic
+        public fun from(
+            acknowledgment: PlatformCollectionAcknowledgment,
+            studyId: UUID,
+            participantId: String,
+            sourceRandomDeviceId: String,
+            recordedAt: OffsetDateTime = OffsetDateTime.now(),
+            id: UUID = UUID.randomUUID(),
+            decisionSeq: Long? = acknowledgment.decisionSeq,
+        ): CollectionAcknowledgmentEntry = CollectionAcknowledgmentEntry(
+            id = id,
+            studyId = studyId,
+            participantId = participantId,
+            sourceRandomDeviceId = sourceRandomDeviceId,
+            platform = acknowledgment.platform,
+            build = acknowledgment.buildName,
+            acknowledgedSources = acknowledgment.acknowledgedSources,
+            acknowledgedAt = acknowledgment.acknowledgedAt,
+            declinedSources = acknowledgment.declinedSources,
+            unavailableSources = acknowledgment.unavailableSources,
+            trigger = acknowledgment.trigger,
+            recordedAt = recordedAt,
+            appVersion = acknowledgment.appVersion,
+            settingsVersion = acknowledgment.settingsVersion,
+            disclosureVersion = acknowledgment.disclosureVersion,
+            manifestDigest = acknowledgment.manifestDigest,
+            decisionSeq = decisionSeq,
+        )
     }
 }

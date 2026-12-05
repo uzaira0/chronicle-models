@@ -2,8 +2,7 @@ package com.openlattice.chronicle.study
 
 import com.fasterxml.jackson.annotation.JsonSubTypes
 import com.fasterxml.jackson.annotation.JsonTypeInfo
-import com.openlattice.chronicle.android.AndroidSensorSetting
-import com.openlattice.chronicle.collection.AndroidDataCollectionSetting
+import com.openlattice.chronicle.collection.CollectionSettings
 import com.openlattice.chronicle.notifications.StudyNotificationSettings
 import com.openlattice.chronicle.survey.SurveySettings
 import com.openlattice.chronicle.timeusediary.TimeUseDiarySettings
@@ -15,8 +14,7 @@ import com.openlattice.chronicle.timeusediary.TimeUseDiarySettings
 // Stored settings carry the class name as "@class"; only these subtypes are accepted.
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "@class")
 @JsonSubTypes(
-    JsonSubTypes.Type(value = AndroidDataCollectionSetting::class, name = "com.openlattice.chronicle.collection.AndroidDataCollectionSetting"),
-    JsonSubTypes.Type(value = AndroidSensorSetting::class, name = "com.openlattice.chronicle.android.AndroidSensorSetting"),
+    JsonSubTypes.Type(value = CollectionSettings::class, name = "com.openlattice.chronicle.collection.CollectionSettings"),
     JsonSubTypes.Type(value = StudyNotificationSettings::class, name = "com.openlattice.chronicle.notifications.StudyNotificationSettings"),
     JsonSubTypes.Type(value = TimeUseDiarySettings::class, name = "com.openlattice.chronicle.timeusediary.TimeUseDiarySettings"),
     JsonSubTypes.Type(value = SurveySettings::class, name = "com.openlattice.chronicle.survey.SurveySettings"),

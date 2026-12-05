@@ -2,7 +2,9 @@ package com.openlattice.chronicle.fixtures
 
 import com.fasterxml.jackson.core.JacksonException
 import com.fasterxml.jackson.databind.ObjectMapper
-import com.openlattice.chronicle.collection.CollectionModuleId
+import com.openlattice.chronicle.collection.AndroidCollectionSource
+import com.openlattice.chronicle.collection.CollectionSource
+import com.openlattice.chronicle.collection.IosCollectionSource
 import com.openlattice.chronicle.collection.TestMappers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -24,13 +26,13 @@ class PayloadFixtureTest {
 
     private val json = TestMappers.json()
     private val repoRoot = resolveRepoRoot()
-    private val knownModuleIds = CollectionModuleId.entries.map { it.id }.toSet()
+    private val knownSourceIds = CollectionSource.entries.map { it.id }.toSet()
 
     // ===== Registry validation =====
 
     @Test
     fun registryLoadsAndEveryModuleIdFixtureFileAndJvmClassResolves() {
-        val registry = FixtureRegistry.load(repoRoot, knownModuleIds)
+        val registry = FixtureRegistry.load(repoRoot, knownSourceIds)
         assertEquals(FixtureRegistry.SCHEMA_VERSION, registry.schemaVersion)
         assertTrue("registry must declare fixture families", registry.families.isNotEmpty())
 
@@ -58,8 +60,10 @@ class PayloadFixtureTest {
             "sleep-events", "activity-recognition", "health-metrics",
             "connectivity-state", "app-network-usage",
             "ios-device",
+            "ios-screen-state", "ios-motion-activity", "ios-pedometer", "ios-battery", "ios-network-path",
+            "ios-sound-classification", "ios-user-identification",
         )
-        val families = FixtureRegistry.load(repoRoot, knownModuleIds).families.map { it.family }.toSet()
+        val families = FixtureRegistry.load(repoRoot, knownSourceIds).families.map { it.family }.toSet()
         assertEquals("registry families must match the doc-03 catalog set", required, families)
     }
 
@@ -68,7 +72,7 @@ class PayloadFixtureTest {
         val validFamily = """
             {
               "family": "battery-telemetry",
-              "collectionModuleId": "battery_telemetry",
+              "collectionSource": "android_battery",
               "payloadSchemaVersion": 1,
               "jvmClass": "com.openlattice.chronicle.collection.BatterySample",
               "fixtureFiles": ["fixtures/payloads/battery-telemetry/valid.json"],
@@ -86,8 +90,8 @@ class PayloadFixtureTest {
             "wrong schemaVersion" to registryWith(validFamily, schemaVersion = "bogus/v9"),
             "empty families" to registryWith(""),
             "duplicate family names" to registryWith("$validFamily, $validFamily"),
-            "unknown module id" to registryWith(
-                validFamily.replace("\"battery_telemetry\",", "\"not_a_module\","),
+            "unknown source id" to registryWith(
+                validFamily.replace("\"android_battery\",", "\"battery_telemetry\","),
             ),
             "non-kebab-case family" to registryWith(
                 validFamily.replace("\"family\": \"battery-telemetry\"", "\"family\": \"Battery_Telemetry\""),
@@ -117,7 +121,7 @@ class PayloadFixtureTest {
 
         malformed.forEach { (reason, registryJson) ->
             try {
-                FixtureRegistry.parse(registryJson, knownModuleIds)
+                FixtureRegistry.parse(registryJson, knownSourceIds)
                 fail("Expected malformed registry to be rejected: $reason")
             } catch (expected: IllegalArgumentException) {
                 // expected
@@ -129,7 +133,7 @@ class PayloadFixtureTest {
 
     @Test
     fun validFixturesRoundTripSemantically() {
-        val registry = FixtureRegistry.load(repoRoot, knownModuleIds)
+        val registry = FixtureRegistry.load(repoRoot, knownSourceIds)
         var familiesChecked = 0
         registry.families.filter { it.jvmClass != null }.forEach { family ->
             val clazz = Class.forName(family.jvmClass)
@@ -144,10 +148,10 @@ class PayloadFixtureTest {
         }
         // Floor, not equality-with-the-filter (which is true by construction): if a
         // registry edit nulls out jvmClass en masse, zero round-trips must FAIL here,
-        // not pass vacuously. 15 of 16 families carry a jvmClass today.
+        // not pass vacuously. 20 of 22 families carry a jvmClass today.
         assertTrue(
-            "round-trip coverage collapsed: only $familiesChecked families exercised (expected >= 12)",
-            familiesChecked >= 12,
+            "round-trip coverage collapsed: only $familiesChecked families exercised (expected >= 19)",
+            familiesChecked >= 19,
         )
     }
 
@@ -155,7 +159,7 @@ class PayloadFixtureTest {
 
     @Test
     fun invalidFixturesFailDecodeOrInitValidation() {
-        val registry = FixtureRegistry.load(repoRoot, knownModuleIds)
+        val registry = FixtureRegistry.load(repoRoot, knownSourceIds)
         val invalidFixtures = registry.families
             .filter { it.jvmClass != null }
             .flatMap { family ->
@@ -176,79 +180,72 @@ class PayloadFixtureTest {
         }
     }
 
-    // ===== Active-module coverage =====
+    // ===== Active-source coverage =====
 
     @Test
-    fun registryCoversEveryActiveModuleWithABackendUploadTable() {
-        // Canonical module -> fixture-family expectation, hardcoded so drift is loud:
-        // adding an active module (or an upload table) without a fixture family must
-        // break this test until the registry or the documented exceptions change.
-        val moduleToFamily = mapOf(
-            "sensor_accelerometer" to "android-sensor-data",
-            "sensor_gyroscope" to "android-sensor-data",
-            "sensor_magnetometer" to "android-sensor-data",
-            "sensor_gravity" to "android-sensor-data",
-            "sensor_linear_acceleration" to "android-sensor-data",
-            "sensor_rotation_vector" to "android-sensor-data",
-            "sensor_step_counter" to "android-sensor-data",
-            "sensor_light" to "android-sensor-data",
-            "sensor_proximity" to "android-sensor-data",
-            "sensor_significant_motion" to "android-sensor-data",
-            "sensor_tilt_detector" to "android-sensor-data",
-            "sensor_screen_orientation" to "android-sensor-data",
-            "battery_telemetry" to "battery-telemetry",
-            "interaction_events" to "interaction-events",
-            "audio_activity" to "app-audio-activity",
-            "audio_content" to "app-audio-content",
-            "notification_activity" to "notification-activity",
-            "sleep" to "sleep-events",
-            "activity_recognition" to "activity-recognition",
-            "health_connect" to "health-metrics",
-            "connectivity_state" to "connectivity-state",
-            "app_network_usage" to "app-network-usage",
-            "device_settings" to "device-settings",
+    fun registryCoversEveryActiveSourceWithABackendUploadTable() {
+        // Canonical source -> fixture-family expectation, hardcoded so drift is loud: adding an active source (or an
+        // upload table) without a fixture family must break this test until the registry or the exceptions change.
+        val sourceToFamily = AndroidCollectionSource.entries.filter { it.sensorType != null }
+            .associate { it.id to "android-sensor-data" } + mapOf(
+            "android_battery" to "battery-telemetry",
+            "android_accessibility_interaction" to "interaction-events",
+            "android_audio_activity" to "app-audio-activity",
+            "android_audio_content" to "app-audio-content",
+            "android_notification_activity" to "notification-activity",
+            "android_sleep_segments" to "sleep-events",
+            "android_activity_recognition" to "activity-recognition",
+            "android_health_connect" to "health-metrics",
+            "android_connectivity" to "connectivity-state",
+            "android_app_network_usage" to "app-network-usage",
+            "android_device_settings" to "device-settings",
+            "ios_screen_time" to "screen-time-usage-v2",
+            "ios_screen_state" to "ios-screen-state",
+            "ios_motion_activity" to "ios-motion-activity",
+            "ios_pedometer" to "ios-pedometer",
+            "ios_battery" to "ios-battery",
+            "ios_network_path" to "ios-network-path",
+            "ios_sound_classification" to "ios-sound-classification",
+            "ios_user_identification" to "ios-user-identification",
         )
 
-        // Documented exceptions: active modules whose payloads do not (yet) have a
-        // fixture family in the doc-03 catalog.
+        // Documented exceptions: active sources whose payloads have no fixture family of their own.
         val documentedExceptions = mapOf(
-            "usage_events" to "legacy ChronicleUsageEvent pipeline (AppDataUploadService -> chronicle_usage_events); fixture family deferred to the legacy-usage tranche",
-            "in_app_activity_class" to "activity-class refinement riding usage_events payloads; no separate upload envelope",
-            "device_lifecycle" to "device-state transitions ride the usage-event pipeline; no separate upload envelope",
-            "upload_telemetry" to "operational diagnostics only; no backend upload table",
-            "sensor_availability" to "device capability snapshot (android_device_sensor_availability); not in the doc-03 fixture catalog",
-            "questionnaire" to "survey pipeline, not a collection upload payload",
-            "user_identification" to "device-user choice rides usage events (username); no separate upload envelope",
+            "android_usage_events" to "ChronicleUsageEvent pipeline (AppDataUploadService -> chronicle_usage_events); no fixture family yet",
+            "android_usage_events_activity_class" to "activity-class column riding android_usage_events payloads; no separate upload envelope",
+            "android_device_lifecycle" to "device-state transitions ride the usage-event pipeline; no separate upload envelope",
+            "android_upload_diagnostics" to "operational diagnostics only; covered by AndroidUploadDiagnosticEventTest",
+            "android_sensor_availability" to "device capability snapshot (android_device_sensor_availability); not in the doc-03 fixture catalog",
+            "android_questionnaire" to "reminders only; answers go through the survey pipeline",
+            "android_user_identification" to "device-user choice rides usage events (username); no separate upload envelope",
         )
 
-        val activeIds = CollectionModuleId.activeModules.map { it.id }.toSet()
+        val activeIds = CollectionSource.entries.filter { it.active }.map { it.id }.toSet()
         assertEquals(
-            "every active CollectionModuleId must be fixture-mapped or a documented exception",
+            "every active collection source must be fixture-mapped or a documented exception",
             activeIds,
-            moduleToFamily.keys + documentedExceptions.keys,
+            sourceToFamily.keys + documentedExceptions.keys,
         )
 
-        val registry = FixtureRegistry.load(repoRoot, knownModuleIds)
+        val registry = FixtureRegistry.load(repoRoot, knownSourceIds)
         val familiesByName = registry.families.associateBy { it.family }
-        moduleToFamily.forEach { (moduleId, familyName) ->
+        sourceToFamily.forEach { (sourceId, familyName) ->
             val family = familiesByName[familyName]
-            assertTrue("module '$moduleId' expects registry family '$familyName'", family != null)
-            family!!.collectionModuleId?.let { declared ->
-                assertEquals(
-                    "family '$familyName' declares a different module than expected",
-                    moduleId,
-                    declared,
-                )
+            assertTrue("source '$sourceId' expects registry family '$familyName'", family != null)
+            family!!.collectionSource?.let { declared ->
+                assertEquals("family '$familyName' declares a different source than expected", sourceId, declared)
+            }
+            val source = CollectionSource.fromId(sourceId)
+            if (family.jvmClass != null && source is IosCollectionSource) {
+                assertEquals("family '$familyName' decodes the source's request schema",
+                    "com.openlattice.chronicle.collection.${source.requestSchema}", family.jvmClass)
+                assertEquals(source.table, family.backendTable)
             }
         }
 
-        // Every non-null collectionModuleId in the registry must be an ACTIVE module
-        // (no family may be pinned to a reserved/retired id).
-        registry.families.mapNotNull { it.collectionModuleId }.forEach { moduleId ->
-            assertTrue(
-                "registry family references non-active module id '$moduleId'",
-                moduleId in activeIds,
-            )
+        // Every non-null collectionSource in the registry must be an ACTIVE source.
+        registry.families.mapNotNull { it.collectionSource }.forEach { sourceId ->
+            assertTrue("registry family references non-active source id '$sourceId'", sourceId in activeIds)
         }
     }
 

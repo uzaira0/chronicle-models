@@ -1,0 +1,24 @@
+[
+  {
+    "recordId": "00000000-0000-4000-8000-000000001216",
+    "recordedAt": "2026-12-03T22:41:07+05:30",
+    "zone": "Asia/Kolkata",
+    "producerVersion": "1.0 (7)",
+    "promptedAt": "2026-12-03T22:40:00+05:30",
+    "answeredAt": "2026-12-03T22:40:31+05:30",
+    "answer": "someone_else",
+    "trigger": "device_activity_threshold",
+    "thresholdMinutes": 30
+  },
+  {
+    "recordId": "00000000-0000-4000-8000-000000001217",
+    "recordedAt": "2026-12-03T22:41:07+05:30",
+    "zone": "Asia/Kolkata",
+    "producerVersion": "1.0 (7)",
+    "promptedAt": "2026-12-03T22:41:00+05:30",
+    "answeredAt": null,
+    "answer": "no_answer",
+    "trigger": "shortcuts_action",
+    "thresholdMinutes": null
+  }
+]

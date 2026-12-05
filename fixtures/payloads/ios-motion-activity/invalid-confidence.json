@@ -1,0 +1,16 @@
+[
+  {
+    "recordId": "00000000-0000-4000-8000-000000001206",
+    "recordedAt": "2026-12-03T22:41:07+05:30",
+    "zone": "Asia/Kolkata",
+    "producerVersion": "1.0 (7)",
+    "startDate": "2026-12-03T22:30:00+05:30",
+    "confidence": "certain",
+    "stationary": true,
+    "walking": false,
+    "running": false,
+    "automotive": false,
+    "cycling": false,
+    "unknown": false
+  }
+]

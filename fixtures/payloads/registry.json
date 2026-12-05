@@ -3,7 +3,7 @@
   "families": [
     {
       "family": "android-sensor-data",
-      "collectionModuleId": null,
+      "collectionSource": null,
       "payloadSchemaVersion": 1,
       "jvmClass": "com.openlattice.chronicle.android.AndroidSensorSample",
       "fixtureFiles": [
@@ -19,11 +19,11 @@
       ],
       "backendHandler": "AndroidSensorDataUploadService",
       "backendTable": "android_sensor_data",
-      "notes": "Spans every active sensor_* hardware module; the per-sample sensor field selects the module, so collectionModuleId is null here."
+      "notes": "Spans every android_sensor_* source; the per-sample sensor field selects the source, so collectionSource is null here."
     },
     {
       "family": "screen-time-usage",
-      "collectionModuleId": null,
+      "collectionSource": "ios_screen_time",
       "payloadSchemaVersion": 1,
       "jvmClass": null,
       "fixtureFiles": [
@@ -41,7 +41,7 @@
     },
     {
       "family": "screen-time-usage-v2",
-      "collectionModuleId": null,
+      "collectionSource": "ios_screen_time",
       "payloadSchemaVersion": 2,
       "jvmClass": null,
       "fixtureFiles": [
@@ -61,7 +61,7 @@
     },
     {
       "family": "device-settings",
-      "collectionModuleId": "device_settings",
+      "collectionSource": "android_device_settings",
       "payloadSchemaVersion": 1,
       "jvmClass": "com.openlattice.chronicle.collection.AndroidDeviceSettingsEvent",
       "fixtureFiles": [
@@ -79,7 +79,7 @@
     },
     {
       "family": "battery-telemetry",
-      "collectionModuleId": "battery_telemetry",
+      "collectionSource": "android_battery",
       "payloadSchemaVersion": 1,
       "jvmClass": "com.openlattice.chronicle.collection.BatterySample",
       "fixtureFiles": [
@@ -97,7 +97,7 @@
     },
     {
       "family": "interaction-events",
-      "collectionModuleId": "interaction_events",
+      "collectionSource": "android_accessibility_interaction",
       "payloadSchemaVersion": 1,
       "jvmClass": "com.openlattice.chronicle.collection.AndroidInteractionEvent",
       "fixtureFiles": [
@@ -115,7 +115,7 @@
     },
     {
       "family": "app-audio-activity",
-      "collectionModuleId": "audio_activity",
+      "collectionSource": "android_audio_activity",
       "payloadSchemaVersion": 1,
       "jvmClass": "com.openlattice.chronicle.collection.AndroidAudioActivityEvent",
       "fixtureFiles": [
@@ -133,7 +133,7 @@
     },
     {
       "family": "app-audio-content",
-      "collectionModuleId": "audio_content",
+      "collectionSource": "android_audio_content",
       "payloadSchemaVersion": 1,
       "jvmClass": "com.openlattice.chronicle.collection.AndroidAudioContentEvent",
       "fixtureFiles": [
@@ -150,7 +150,7 @@
     },
     {
       "family": "notification-activity",
-      "collectionModuleId": "notification_activity",
+      "collectionSource": "android_notification_activity",
       "payloadSchemaVersion": 1,
       "jvmClass": "com.openlattice.chronicle.collection.AndroidNotificationActivityEvent",
       "fixtureFiles": [
@@ -167,7 +167,7 @@
     },
     {
       "family": "sleep-events",
-      "collectionModuleId": "sleep",
+      "collectionSource": "android_sleep_segments",
       "payloadSchemaVersion": 1,
       "jvmClass": "com.openlattice.chronicle.collection.AndroidSleepEvent",
       "fixtureFiles": [
@@ -185,7 +185,7 @@
     },
     {
       "family": "activity-recognition",
-      "collectionModuleId": "activity_recognition",
+      "collectionSource": "android_activity_recognition",
       "payloadSchemaVersion": 1,
       "jvmClass": "com.openlattice.chronicle.collection.AndroidActivityRecognitionEvent",
       "fixtureFiles": [
@@ -202,7 +202,7 @@
     },
     {
       "family": "health-metrics",
-      "collectionModuleId": "health_connect",
+      "collectionSource": "android_health_connect",
       "payloadSchemaVersion": 1,
       "jvmClass": "com.openlattice.chronicle.collection.AndroidHealthMetricEvent",
       "fixtureFiles": [
@@ -220,7 +220,7 @@
     },
     {
       "family": "connectivity-state",
-      "collectionModuleId": "connectivity_state",
+      "collectionSource": "android_connectivity",
       "payloadSchemaVersion": 1,
       "jvmClass": "com.openlattice.chronicle.collection.AndroidConnectivityStateEvent",
       "fixtureFiles": [
@@ -237,7 +237,7 @@
     },
     {
       "family": "app-network-usage",
-      "collectionModuleId": "app_network_usage",
+      "collectionSource": "android_app_network_usage",
       "payloadSchemaVersion": 1,
       "jvmClass": "com.openlattice.chronicle.collection.AndroidAppNetworkUsageEvent",
       "fixtureFiles": [
@@ -255,7 +255,7 @@
     },
     {
       "family": "ios-device",
-      "collectionModuleId": null,
+      "collectionSource": null,
       "payloadSchemaVersion": 1,
       "jvmClass": "com.openlattice.chronicle.sources.IOSDevice",
       "fixtureFiles": [
@@ -271,6 +271,139 @@
       "backendHandler": "EnrollmentService",
       "backendTable": "DEVICES",
       "notes": "Polymorphic SourceDevice: the wire payload must carry the Jackson @class discriminator com.openlattice.chronicle.sources.IOSDevice."
+    },
+    {
+      "family": "ios-screen-state",
+      "collectionSource": "ios_screen_state",
+      "payloadSchemaVersion": 1,
+      "jvmClass": "com.openlattice.chronicle.collection.IosScreenStateEvent",
+      "fixtureFiles": [
+        "fixtures/payloads/ios-screen-state/valid.json",
+        "fixtures/payloads/ios-screen-state/invalid-lock-row-with-display-state.json"
+      ],
+      "timeSemantics": "recordedAt and every other time: OffsetDateTime, ISO-8601 with the device's UTC offset as captured; zone carries the device's IANA zone id as captured",
+      "scopingFields": [
+        "studyId",
+        "participantId",
+        "sourceRandomDeviceId"
+      ],
+      "backendHandler": "IosScreenStateUploadService",
+      "backendTable": "ios_screen_state_events",
+      "notes": "POST v4 .../ios/screen-state; the only rows that path accepts. The server lane names the handler when it implements the endpoint."
+    },
+    {
+      "family": "ios-motion-activity",
+      "collectionSource": "ios_motion_activity",
+      "payloadSchemaVersion": 1,
+      "jvmClass": "com.openlattice.chronicle.collection.IosMotionActivitySample",
+      "fixtureFiles": [
+        "fixtures/payloads/ios-motion-activity/valid.json",
+        "fixtures/payloads/ios-motion-activity/invalid-confidence.json"
+      ],
+      "timeSemantics": "recordedAt and every other time: OffsetDateTime, ISO-8601 with the device's UTC offset as captured; zone carries the device's IANA zone id as captured",
+      "scopingFields": [
+        "studyId",
+        "participantId",
+        "sourceRandomDeviceId"
+      ],
+      "backendHandler": "IosMotionActivityUploadService",
+      "backendTable": "ios_motion_activity",
+      "notes": "POST v4 .../ios/motion-activity; the only rows that path accepts. The server lane names the handler when it implements the endpoint."
+    },
+    {
+      "family": "ios-pedometer",
+      "collectionSource": "ios_pedometer",
+      "payloadSchemaVersion": 1,
+      "jvmClass": "com.openlattice.chronicle.collection.IosPedometerBin",
+      "fixtureFiles": [
+        "fixtures/payloads/ios-pedometer/valid.json",
+        "fixtures/payloads/ios-pedometer/invalid-bin-ends-before-start.json"
+      ],
+      "timeSemantics": "recordedAt and every other time: OffsetDateTime, ISO-8601 with the device's UTC offset as captured; zone carries the device's IANA zone id as captured",
+      "scopingFields": [
+        "studyId",
+        "participantId",
+        "sourceRandomDeviceId"
+      ],
+      "backendHandler": "IosPedometerUploadService",
+      "backendTable": "ios_pedometer",
+      "notes": "POST v4 .../ios/pedometer; the only rows that path accepts. The server lane names the handler when it implements the endpoint."
+    },
+    {
+      "family": "ios-battery",
+      "collectionSource": "ios_battery",
+      "payloadSchemaVersion": 1,
+      "jvmClass": "com.openlattice.chronicle.collection.IosBatteryEvent",
+      "fixtureFiles": [
+        "fixtures/payloads/ios-battery/valid.json",
+        "fixtures/payloads/ios-battery/invalid-level-above-one.json"
+      ],
+      "timeSemantics": "recordedAt and every other time: OffsetDateTime, ISO-8601 with the device's UTC offset as captured; zone carries the device's IANA zone id as captured",
+      "scopingFields": [
+        "studyId",
+        "participantId",
+        "sourceRandomDeviceId"
+      ],
+      "backendHandler": "IosBatteryUploadService",
+      "backendTable": "ios_battery",
+      "notes": "POST v4 .../ios/battery; the only rows that path accepts. The server lane names the handler when it implements the endpoint."
+    },
+    {
+      "family": "ios-network-path",
+      "collectionSource": "ios_network_path",
+      "payloadSchemaVersion": 1,
+      "jvmClass": "com.openlattice.chronicle.collection.IosNetworkPathEvent",
+      "fixtureFiles": [
+        "fixtures/payloads/ios-network-path/valid.json",
+        "fixtures/payloads/ios-network-path/invalid-interface.json"
+      ],
+      "timeSemantics": "recordedAt and every other time: OffsetDateTime, ISO-8601 with the device's UTC offset as captured; zone carries the device's IANA zone id as captured",
+      "scopingFields": [
+        "studyId",
+        "participantId",
+        "sourceRandomDeviceId"
+      ],
+      "backendHandler": "IosNetworkPathUploadService",
+      "backendTable": "ios_network_path_events",
+      "notes": "POST v4 .../ios/network-path; the only rows that path accepts. The server lane names the handler when it implements the endpoint."
+    },
+    {
+      "family": "ios-sound-classification",
+      "collectionSource": "ios_sound_classification",
+      "payloadSchemaVersion": 1,
+      "jvmClass": "com.openlattice.chronicle.collection.IosSoundClassificationWindow",
+      "fixtureFiles": [
+        "fixtures/payloads/ios-sound-classification/valid.json",
+        "fixtures/payloads/ios-sound-classification/invalid-confidence-above-one.json"
+      ],
+      "timeSemantics": "recordedAt and every other time: OffsetDateTime, ISO-8601 with the device's UTC offset as captured; zone carries the device's IANA zone id as captured",
+      "scopingFields": [
+        "studyId",
+        "participantId",
+        "sourceRandomDeviceId"
+      ],
+      "backendHandler": "IosSoundClassificationUploadService",
+      "backendTable": "ios_sound_classification",
+      "notes": "POST v4 .../ios/sound-classification; the only rows that path accepts. The server lane names the handler when it implements the endpoint."
+    },
+    {
+      "family": "ios-user-identification",
+      "collectionSource": "ios_user_identification",
+      "payloadSchemaVersion": 1,
+      "jvmClass": "com.openlattice.chronicle.collection.IosUserIdentificationPrompt",
+      "fixtureFiles": [
+        "fixtures/payloads/ios-user-identification/valid.json",
+        "fixtures/payloads/ios-user-identification/invalid-answered-without-time.json"
+      ],
+      "timeSemantics": "recordedAt and every other time: OffsetDateTime, ISO-8601 with the device's UTC offset as captured; zone carries the device's IANA zone id as captured",
+      "scopingFields": [
+        "studyId",
+        "participantId",
+        "sourceRandomDeviceId"
+      ],
+      "backendHandler": "IosUserIdentificationUploadService",
+      "backendTable": "ios_user_identification",
+      "notes": "POST v4 .../ios/user-identification; the only rows that path accepts. The server lane names the handler when it implements the endpoint."
     }
   ]
 }

@@ -8,7 +8,7 @@ This plan keeps mobile runtime behavior native while moving duplicated contract 
 
 - `chronicle/settings.gradle` includes composite builds for `chronicle-api` and `chronicle-models`.
 - `chronicle/collection-base/build.gradle` depends on `chronicle-models` and also on Android storage/runtime libraries such as Room and SQLCipher.
-- Android collection modules already align with many `CollectionModuleId` values and backend upload tables.
+- Android collectors align with `AndroidCollectionSource` values and backend upload tables.
 
 ### Target boundary
 
@@ -24,14 +24,14 @@ Android platform-owned code remains:
 
 Shared contract ownership remains:
 
-- `CollectionModuleId`, `AndroidSensorType`, `SensorCollectionModules`, defaults, privacy classes, consent triggers, and data disposition in `chronicle-models`.
+- `AndroidCollectionSource`, `IosCollectionSource`, `AndroidSensorType`, defaults, privacy classes, consent triggers, and data disposition in `chronicle-models`.
 - HTTP API paths and request/response wire shapes in `chronicle-api/chronicle.yaml`.
 
 ### Android migration order
 
 1. Freeze current domain contract inventory from `chronicle-models`.
 2. Add deterministic domain export proof without changing Android runtime code.
-3. Add Android tests that prove existing collection modules consume active `CollectionModuleId` values correctly.
+3. Add Android tests that prove existing collection modules consume active `AndroidCollectionSource` values correctly.
 4. Add backend/DB matrix tests before changing local storage boundaries.
 5. Split Android-only storage concerns away from pure collection contract consumption in a later tranche.
 6. Consolidate repeated Gradle setup only after contract generation and fixture parity are stable.
