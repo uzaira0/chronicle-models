@@ -1,7 +1,6 @@
 package com.openlattice.chronicle.collection
 
 import com.openlattice.chronicle.android.AndroidSensorType
-import com.openlattice.chronicle.study.ParticipantDataType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -31,23 +30,25 @@ class CollectionSourceCatalogTest {
         assertThrows { IosCollectionSource.fromId("android_battery") }
     }
 
-    @Test fun everyActiveSourceThatProducesRowsHasItsOwnExportType() {
-        val exported = CollectionSource.entries.mapNotNull { it.exportType }
-        assertEquals("no export type is shared", exported.size, exported.toSet().size)
-        CollectionSource.entries.filter { it.exportType != null }.forEach { source ->
-            assertEquals(source.id, source.exportType!!.sourceId)
+    @Test fun rowProducingSourcesShareAnExportExactlyWhenTheyShareATable() {
+        val exported = CollectionSource.entries.filter { it.exportType != null }
+        exported.forEach { source ->
             assertTrue(source.id, source.active && source.uploadPath != null && source.table != null)
         }
-        ParticipantDataType.entries.filter { it.sourceId != null }.forEach { type ->
-            assertEquals(type, CollectionSource.fromId(type.sourceId!!).exportType)
+        exported.groupBy { it.table }.forEach { (table, sources) ->
+            assertEquals(table, 1, sources.map { it.exportType }.distinct().size)
+        }
+        exported.groupBy { it.exportType }.forEach { (export, sources) ->
+            assertEquals(export.toString(), 1, sources.map { it.table }.distinct().size)
         }
     }
 
-    @Test fun noUploadPathOrTableIsSharedAcrossPlatforms() {
+    @Test fun noUploadPathTableOrExportIsSharedAcrossPlatforms() {
         val android = AndroidCollectionSource.entries
         val ios = IosCollectionSource.entries
         assertTrue(android.mapNotNull { it.uploadPath }.intersect(ios.mapNotNull { it.uploadPath }.toSet()).isEmpty())
         assertTrue(android.mapNotNull { it.table }.intersect(ios.mapNotNull { it.table }.toSet()).isEmpty())
+        assertTrue(android.mapNotNull { it.exportType }.intersect(ios.mapNotNull { it.exportType }.toSet()).isEmpty())
         ios.filter { it.uploadPath != null }.forEach {
             assertEquals("one iOS endpoint per source", 1, ios.count { other -> other.uploadPath == it.uploadPath })
             assertTrue(it.uploadPath!!.contains("/participant/{participantId}/ios/"))
