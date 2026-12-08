@@ -117,11 +117,12 @@ class IosSourceRecordsTest {
             IosUserIdentificationPrompt(id, at, zone, null, at, answeredAt = at, answer = IosUserIdentificationAnswer.participant,
                 trigger = IosUserIdentificationTrigger.shortcuts_action, thresholdMinutes = 30)
         }
-        assertThrows {
-            IosUserIdentificationPrompt(id, at, zone, null, at, answeredAt = at.minusSeconds(1),
-                answer = IosUserIdentificationAnswer.participant, trigger = IosUserIdentificationTrigger.participant,
-                thresholdMinutes = null)
-        }
+    }
+
+    @Test fun userIdentificationPreservesAReversedWallClockAnswer() {
+        val answeredAt = at.minusSeconds(1)
+        roundTrips(IosUserIdentificationPrompt(id, answeredAt, zone, null, at, answeredAt,
+            IosUserIdentificationAnswer.participant, IosUserIdentificationTrigger.participant))
     }
 
     @Test fun measuresAreBounded() {

@@ -233,7 +233,7 @@ public data class IosUserIdentificationPrompt(
     override val zone: String,
     override val producerVersion: String? = null,
     val promptedAt: OffsetDateTime,
-    /** Absent (null) exactly when the answer is no_answer. */
+    /** Raw device wall time, which can precede promptedAt after a clock change. Absent exactly for no_answer. */
     val answeredAt: OffsetDateTime? = null,
     val answer: IosUserIdentificationAnswer,
     val trigger: IosUserIdentificationTrigger,
@@ -248,7 +248,6 @@ public data class IosUserIdentificationPrompt(
         require((answer == IosUserIdentificationAnswer.no_answer) == (answeredAt == null)) {
             "answeredAt is absent exactly when the answer is no_answer"
         }
-        require(answeredAt == null || !answeredAt.isBefore(promptedAt)) { "answeredAt must not precede promptedAt" }
         require((trigger == IosUserIdentificationTrigger.device_activity_threshold) == (thresholdMinutes != null)) {
             "thresholdMinutes is set exactly when the usage threshold triggered the prompt"
         }

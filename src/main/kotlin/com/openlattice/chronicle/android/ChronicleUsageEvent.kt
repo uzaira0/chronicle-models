@@ -3,6 +3,8 @@ package com.openlattice.chronicle.android
 import java.time.OffsetDateTime
 import java.util.*
 
+public const val ANDROID_USAGE_IDENTITY_VERSION: Int = 2
+
 /**
  * * @author Matthew Tamayo-Rios &lt;matthew@getmethodic.com&gt;
  *
@@ -16,8 +18,9 @@ import java.util.*
  * @param timezone (text)
  * @param user (text)
  * @param applicationLabel (text)
- * @param clientEventId identity assigned once when the phone queues the event; the server stores each ID at
- * most once per study participant, so a retried upload cannot duplicate the event
+ * @param clientEventId identity assigned once when the phone queues the event
+ * @param usageIdentityVersion required at live upload, 2 for persisted per-device occurrence IDs
+ * @param uncertainReread required at live upload, true when overlap with committed history is unresolved
  */
 public data class ChronicleUsageEvent(
     val studyId: UUID,
@@ -31,6 +34,8 @@ public data class ChronicleUsageEvent(
     val applicationLabel: String,
     val activityClass: String? = null,
     val clientEventId: UUID? = null,
+    val usageIdentityVersion: Int? = null,
+    val uncertainReread: Boolean? = null,
 ) : ChronicleSample
 
 public fun fromInteractionType(interactionType: String): Int {

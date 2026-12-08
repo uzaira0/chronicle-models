@@ -25,4 +25,5 @@ public data class MobileParticipationStatus(
     val serverTime: OffsetDateTime,
     val captureWindows: List<CaptureWindow> = emptyList(),
     val hardStop: HardStop? = null,
+    val iosUserIdentificationClockReversal: Boolean? = null,
 )
