@@ -9,6 +9,7 @@ import com.openlattice.chronicle.fixtures.PayloadFixtureTest
 import com.openlattice.chronicle.sources.SourceDevice
 import com.openlattice.chronicle.study.StudySetting
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.io.File
@@ -23,13 +24,15 @@ class PolymorphicTypeAllowlistTest {
 
         val upload = mapper.readValue(
             """[{"@class":"com.openlattice.chronicle.android.ChronicleUsageEvent",
-            "studyId":"00000000-0000-4000-8000-000000000001","participantId":"p","appPackageName":"com.example",
+            "appPackageName":"com.example",
             "interactionType":"Move to Foreground","timestamp":"2026-07-01T12:00:00Z","timezone":"UTC",
             "user":"u","applicationLabel":"Example"}]""",
             ChronicleData::class.java,
         )
         val written = mapper.readTree(mapper.writeValueAsString(upload))
         assertEquals("com.openlattice.chronicle.android.ChronicleUsageEvent", written[0]["@class"].asText())
+        assertFalse(written[0].has("studyId"))
+        assertFalse(written[0].has("participantId"))
         assertEquals(upload.toList(), mapper.treeToValue(written, ChronicleData::class.java).toList())
     }
 

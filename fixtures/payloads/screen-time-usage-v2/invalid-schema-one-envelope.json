@@ -1,7 +1,5 @@
 {
-  "randomDeviceId" : "00000000-0000-4000-8000-0000000000d2",
   "generatedAt" : "2026-07-01T12:00:00Z",
-  "participantId" : "fixture-participant-2",
   "records" : [ {
     "capturedAt" : "2026-07-01T12:00:00Z",
     "categoryName" : "Social",
@@ -12,6 +10,5 @@
     "rowKind" : "categoryHour",
     "timezoneIdentifier" : "UTC"
   } ],
-  "schemaVersion" : 1,
-  "studyId" : "00000000-0000-4000-8000-00000000005d"
+  "schemaVersion" : 1
 }

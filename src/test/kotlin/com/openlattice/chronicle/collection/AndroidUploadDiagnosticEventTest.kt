@@ -88,7 +88,21 @@ class AndroidUploadDiagnosticEventTest {
         }
     }
 
-    /** A span cannot be split at a pause the phone never saw, so the server could not filter it. */
+    @Test
+    fun `only uncovered usage can report one interval instead of an occurrence`() {
+        val instant = fixture()
+        val gap = instant.copy(issueCode = "USAGE_HISTORY_EXPIRED", count = 1,
+            lastOccurredAt = instant.firstOccurredAt.plusDays(1))
+        assertEquals(AndroidUploadIssueCode.USAGE_HISTORY_EXPIRED, gap.recognizedIssueCode())
+        assertEquals("usage_coverage", gap.recognizedIssueCode().category)
+        assertThrows(IllegalArgumentException::class.java) { gap.copy(count = 2) }
+        assertThrows(IllegalArgumentException::class.java) { gap.copy(moduleFamily = "BATTERY") }
+        assertThrows(IllegalArgumentException::class.java) { gap.copy(lastOccurredAt = gap.firstOccurredAt) }
+        assertThrows(IllegalArgumentException::class.java) { gap.copy(lastOccurredAt = gap.firstOccurredAt.minusNanos(1)) }
+        assertThrows(IllegalArgumentException::class.java) { gap.copy(issueCode = "NEW_CODE") }
+    }
+
+    /** Point failures at different instants must never be aggregated across a pause. */
     @Test
     fun `rejects an event spanning more than one instant`() {
         assertThrows(IllegalArgumentException::class.java) {

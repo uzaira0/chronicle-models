@@ -15,7 +15,8 @@ public enum class AndroidCaptureHoldReason {
 }
 
 /**
- * One bounded, redacted Android diagnostic occurrence: [count] equivalent failures at one instant.
+ * One bounded, redacted Android diagnostic occurrence. USAGE_HISTORY_EXPIRED reports one
+ * uncovered usage interval. All other codes report [count] equivalent failures at one instant.
  *
  * The phone cannot see a pause or archive window the server applies, so it never merges occurrences
  * of different instants; the server filters each event by its participation window and aggregation
@@ -31,7 +32,7 @@ public enum class AndroidCaptureHoldReason {
 public data class AndroidUploadDiagnosticEvent(
     /** Client-generated idempotency identifier. */
     public val id: String,
-    /** Local calendar day of the occurrence. */
+    /** Local calendar day of the occurrence or of the poll that detected a coverage gap. */
     public val day: LocalDate,
     /** Closed Android upload family such as USAGE_LIFECYCLE or DEVICE_TELEMETRY. */
     public val moduleFamily: String,
@@ -39,7 +40,7 @@ public data class AndroidUploadDiagnosticEvent(
     public val issueCode: String,
     /** Number of equivalent failures observed at this instant. */
     public val count: Int,
-    /** The occurrence instant; equal to [lastOccurredAt]. */
+    /** The occurrence instant or the inclusive beginning of an uncovered usage interval. */
     public val firstOccurredAt: OffsetDateTime,
     public val lastOccurredAt: OffsetDateTime,
     /** HTTP response status when one was received. */
@@ -54,8 +55,14 @@ public data class AndroidUploadDiagnosticEvent(
         require(moduleFamily in MODULE_FAMILIES) { "Invalid diagnostic module family" }
         require(issueCode.codePointCount(0, issueCode.length) <= MAX_ISSUE_CODE_LENGTH) { "Diagnostic issueCode is too long" }
         require(count > 0) { "Diagnostic count must be positive" }
-        require(lastOccurredAt.isEqual(firstOccurredAt)) {
-            "A diagnostic event is one instant; firstOccurredAt must equal lastOccurredAt"
+        if (issueCode == AndroidUploadIssueCode.USAGE_HISTORY_EXPIRED.name) {
+            require(moduleFamily == "USAGE_LIFECYCLE" && count == 1 && lastOccurredAt.isAfter(firstOccurredAt)) {
+                "A usage coverage diagnostic must describe one nonempty interval"
+            }
+        } else {
+            require(lastOccurredAt.isEqual(firstOccurredAt)) {
+                "A diagnostic failure is one instant; firstOccurredAt must equal lastOccurredAt"
+            }
         }
         require(httpStatus == null || httpStatus in 100..599) { "Invalid diagnostic HTTP status" }
         require(errorType == null || errorType.codePointCount(0, errorType.length) <= MAX_ERROR_TYPE_LENGTH) { "Diagnostic errorType is too long" }

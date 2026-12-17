@@ -1,6 +1,7 @@
 package com.openlattice.chronicle.collection
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.openlattice.chronicle.generated.MAX_CAPTURED_ZONE_LENGTH
 import com.openlattice.chronicle.generated.ProducerVersionConstraints
 import java.time.OffsetDateTime
 
@@ -72,6 +73,7 @@ public data class BatterySample(
     public val producerVersion: String? = null,
 ) {
     init {
+        require(timezone.length <= MAX_CAPTURED_ZONE_LENGTH) { "Timezone exceeds maximum length" }
         requireProducerVersion(producerVersion)
         require(levelPercent in 0..100) {
             "BatterySample.levelPercent must be in 0..100: $levelPercent"

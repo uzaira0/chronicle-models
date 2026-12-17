@@ -1,0 +1,16 @@
+[
+  {
+    "@class": "com.openlattice.chronicle.android.ChronicleUsageEvent",
+    "appPackageName": "org.example.fixture",
+    "interactionType": "Activity Resumed",
+    "eventType": 1,
+    "timestamp": "2026-07-01T12:00:00Z",
+    "timezone": "UTC",
+    "user": "fixture",
+    "applicationLabel": "Example",
+    "activityClass": "org.example.fixture.Main",
+    "clientEventId": "invalid",
+    "usageIdentityVersion": 2,
+    "uncertainReread": false
+  }
+]

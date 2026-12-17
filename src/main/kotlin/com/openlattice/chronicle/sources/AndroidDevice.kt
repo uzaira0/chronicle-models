@@ -1,5 +1,6 @@
 package com.openlattice.chronicle.sources
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.openlattice.chronicle.ChronicleFields
 import jakarta.validation.constraints.NotBlank
@@ -11,6 +12,8 @@ import java.util.*
  * @author Matthew Tamayo-Rios &lt;matthew@getmethodic.com&gt;
  */
 
+// Older clients repeat the enrollment header here. Never bind or persist this copy.
+@JsonIgnoreProperties("randomDeviceId")
 public data class AndroidDevice(
     @field:NotBlank(message = "Device name is required")
     @field:Size(max = 255, message = "Device name exceeds maximum length")
@@ -39,10 +42,6 @@ public data class AndroidDevice(
     @field:NotBlank(message = "Product is required")
     @field:Size(max = 255, message = "Product exceeds maximum length")
     @param:JsonProperty(ChronicleFields.PRODUCT) val product: String,
-
-    @field:NotBlank(message = "Random device ID is required")
-    @field:Size(max = 255, message = "Random device ID exceeds maximum length")
-    @param:JsonProperty(ChronicleFields.RANDOM_DEVICE_ID) val randomDeviceId: String,
 
     @param:JsonProperty(ChronicleFields.ADDITIONAL_INFO) val additionalInfo: Map<String, Any> = mapOf(),
 

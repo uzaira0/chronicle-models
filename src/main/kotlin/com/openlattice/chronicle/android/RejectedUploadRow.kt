@@ -21,6 +21,9 @@ public enum class UploadRowRejectionReason {
      * it. A phone timestamp cannot authorize deleting the local original: keep it, but resending it never succeeds.
      */
     BEFORE_ERASURE_CUTOFF,
+
+    /** Hold the row until the enrollment can supply evidence for the current erasure operation. */
+    CUTOFF_UNRESOLVED,
 }
 
 /**

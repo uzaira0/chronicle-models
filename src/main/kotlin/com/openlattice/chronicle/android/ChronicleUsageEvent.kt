@@ -8,14 +8,14 @@ public const val ANDROID_USAGE_IDENTITY_VERSION: Int = 2
 /**
  * * @author Matthew Tamayo-Rios &lt;matthew@getmethodic.com&gt;
  *
- * The bina parameters for this query are in the following order:
- * @param studyId (text/uuid)
- * @param participantId (text)
+ * The upload route identifies the study and participant.
+ *
  * @param appPackageName (text)
  * @param activityClass nullable Android activity class associated with the usage event, when available
  * @param interactionType (text)
  * @param timestamp (timestamptz)
  * @param timezone (text)
+ * @param timezoneProvenance observed_change_log or reported_at_read, absent on older uploads
  * @param user (text)
  * @param applicationLabel (text)
  * @param clientEventId identity assigned once when the phone queues the event
@@ -23,8 +23,6 @@ public const val ANDROID_USAGE_IDENTITY_VERSION: Int = 2
  * @param uncertainReread required at live upload, true when overlap with committed history is unresolved
  */
 public data class ChronicleUsageEvent(
-    val studyId: UUID,
-    val participantId: String,
     val appPackageName: String,
     val interactionType: String,
     val eventType: Int = fromInteractionType(interactionType) ,
@@ -36,6 +34,7 @@ public data class ChronicleUsageEvent(
     val clientEventId: UUID? = null,
     val usageIdentityVersion: Int? = null,
     val uncertainReread: Boolean? = null,
+    val timezoneProvenance: String? = null,
 ) : ChronicleSample
 
 public fun fromInteractionType(interactionType: String): Int {

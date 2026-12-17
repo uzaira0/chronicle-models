@@ -1,6 +1,7 @@
 package com.openlattice.chronicle.collection
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.openlattice.chronicle.generated.MAX_CAPTURED_ZONE_LENGTH
 import java.time.OffsetDateTime
 
 /** What produced a [AndroidConnectivityStateEvent], from `ConnectivityManager.NetworkCallback`. */
@@ -37,6 +38,7 @@ public data class AndroidConnectivityStateEvent(
     public val validated: Boolean? = null,
 ) {
     init {
+        require(timezone.length <= MAX_CAPTURED_ZONE_LENGTH) { "Timezone exceeds maximum length" }
         require(id.isNotBlank()) { "AndroidConnectivityStateEvent.id must not be blank" }
         require(timezone.isNotBlank()) { "AndroidConnectivityStateEvent.timezone must not be blank" }
     }

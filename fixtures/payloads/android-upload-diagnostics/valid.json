@@ -1,0 +1,12 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000103",
+    "day": "2026-07-01",
+    "moduleFamily": "SENSOR",
+    "issueCode": "HTTP_SERVER_ERROR",
+    "count": 2,
+    "firstOccurredAt": "2026-07-01T12:00:00Z",
+    "lastOccurredAt": "2026-07-01T12:00:00Z",
+    "httpStatus": 503
+  }
+]

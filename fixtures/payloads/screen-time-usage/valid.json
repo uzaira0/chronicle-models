@@ -1,7 +1,5 @@
 {
-  "randomDeviceId" : "00000000-0000-4000-8000-0000000000d1",
   "generatedAt" : "2026-07-01T12:00:00Z",
-  "participantId" : "fixture-participant-1",
   "records" : [ {
     "appName" : "Fixture App",
     "bundleIdentifier" : "com.example.fixture",
@@ -24,6 +22,5 @@
     "timezoneIdentifier" : "UTC",
     "webDomain" : "example.org"
   } ],
-  "schemaVersion" : 1,
-  "studyId" : "00000000-0000-4000-8000-00000000005d"
+  "schemaVersion" : 1
 }

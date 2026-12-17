@@ -1,0 +1,18 @@
+{
+  "events": [],
+  "lossCounts": [],
+  "releaseSpans": [
+    {
+      "id": "019f1af9-b400-7001-8000-000000000003",
+      "releasedAt": "2026-07-01T00:00:00Z",
+      "firstCapturedAt": "2026-06-30T23:59:58Z",
+      "lastCapturedAt": "2026-06-30T23:59:59Z",
+      "source": "ios_screen_time",
+      "rowCount": 3,
+      "acceptMark": "1/10",
+      "acceptSystemIdentifier": "18446744073709551615",
+      "acceptTimeline": 2,
+      "coveredThroughAtRelease": "1/F"
+    }
+  ]
+}

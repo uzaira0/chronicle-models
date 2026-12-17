@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import java.time.OffsetDateTime
-import java.util.UUID
 
 /**
  * Equality compares both operands in full: a non-empty instance never equals an empty one,
@@ -13,8 +12,6 @@ import java.util.UUID
 class ChronicleDataEqualityTest {
 
     private val sample = ChronicleUsageEvent(
-        studyId = UUID.fromString("00000000-0000-4000-8000-000000000001"),
-        participantId = "p1",
         appPackageName = "com.example.app",
         interactionType = "Activity Resumed",
         timestamp = OffsetDateTime.parse("2026-01-01T00:00:00Z"),

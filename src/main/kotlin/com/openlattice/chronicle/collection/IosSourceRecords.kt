@@ -2,6 +2,7 @@ package com.openlattice.chronicle.collection
 
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.openlattice.chronicle.generated.MAX_CAPTURED_ZONE_LENGTH
 import java.time.OffsetDateTime
 import java.util.UUID
 
@@ -26,10 +27,8 @@ public sealed interface IosSourceRecord {
     public val source: IosCollectionSource
 }
 
-private const val MAX_ZONE_LENGTH: Int = 64
-
 private fun IosSourceRecord.requireRecordFields() {
-    require(zone.isNotBlank() && zone.length <= MAX_ZONE_LENGTH) { "zone must be a non-blank IANA zone id: '$zone'" }
+    require(zone.isNotBlank() && zone.length <= MAX_CAPTURED_ZONE_LENGTH) { "zone must be a non-blank IANA zone id: '$zone'" }
     requireProducerVersion(producerVersion)
 }
 

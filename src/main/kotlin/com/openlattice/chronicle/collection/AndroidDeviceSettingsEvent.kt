@@ -1,6 +1,7 @@
 package com.openlattice.chronicle.collection
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.openlattice.chronicle.generated.MAX_CAPTURED_ZONE_LENGTH
 import java.time.OffsetDateTime
 
 /** Device thermal state, from `PowerManager.getCurrentThermalStatus()`. */
@@ -75,6 +76,7 @@ public data class AndroidDeviceSettingsEvent(
     public val ringerMode: RingerMode? = null,
 ) {
     init {
+        require(timezone.length <= MAX_CAPTURED_ZONE_LENGTH) { "Timezone exceeds maximum length" }
         require(id.isNotBlank()) { "AndroidDeviceSettingsEvent.id must not be blank" }
         require(timezone.isNotBlank()) { "AndroidDeviceSettingsEvent.timezone must not be blank" }
         fontScale?.let { require(it > 0f) { "AndroidDeviceSettingsEvent.fontScale must be positive: $it" } }

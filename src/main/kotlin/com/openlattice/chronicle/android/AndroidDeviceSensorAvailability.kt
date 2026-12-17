@@ -28,8 +28,6 @@ public enum class InteractionPointerCaptureCapability {
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public data class AndroidDeviceSensorAvailability(
-    val participantId: String = "",
-    val randomDeviceId: String = "",
     val availableSensors: Set<AndroidSensorType> = emptySet(),
     /** Display width in pixels at report time (`DisplayMetrics.widthPixels`); null if unavailable. */
     val screenWidthPixels: Int? = null,
@@ -53,3 +51,26 @@ public data class AndroidDeviceSensorAvailability(
     val interactionPointerCaptureCapability: InteractionPointerCaptureCapability? = null,
     val reportedAt: OffsetDateTime? = null
 )
+
+/** Study reads add the identifiers resolved by the server, keeping the dashboard response flat. */
+public data class StudySensorAvailability(
+    val participantId: String,
+    val randomDeviceId: String,
+    val availableSensors: Set<AndroidSensorType>,
+    val screenWidthPixels: Int? = null,
+    val screenHeightPixels: Int? = null,
+    val screenDensityDpi: Int? = null,
+    val displayRotation: Int? = null,
+    val screenXdpi: Float? = null,
+    val screenYdpi: Float? = null,
+    val interactionPointerCaptureCapability: InteractionPointerCaptureCapability? = null,
+    val reportedAt: OffsetDateTime? = null,
+) {
+    public constructor(participantId: String, randomDeviceId: String, availability: AndroidDeviceSensorAvailability) :
+        this(
+            participantId, randomDeviceId, availability.availableSensors,
+            availability.screenWidthPixels, availability.screenHeightPixels, availability.screenDensityDpi,
+            availability.displayRotation, availability.screenXdpi, availability.screenYdpi,
+            availability.interactionPointerCaptureCapability, availability.reportedAt,
+        )
+}

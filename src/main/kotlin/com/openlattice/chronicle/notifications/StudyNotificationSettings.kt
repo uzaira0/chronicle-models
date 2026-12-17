@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore
 import com.openlattice.chronicle.study.StudyDuration
 import com.openlattice.chronicle.study.StudySetting
 import jakarta.validation.Valid
+import jakarta.validation.constraints.Max
+import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
 
@@ -30,6 +32,18 @@ public data class StudyNotificationSettings(
 
     @field:Valid
     val noDataUploaded: StudyDuration = StudyDuration(days = 1),
+
+    /** Number of scheduled intervals before a data gap or missing source triggers an alert. */
+    @field:Min(1) @field:Max(100)
+    val gapFactor: Int = 3,
+
+    /** Percentage of the scheduled daily volume below which the dashboard reports low volume. */
+    @field:Min(1) @field:Max(100)
+    val lowVolumePercent: Int = 50,
+
+    /** Allowed device clock lead over the receipt time, in seconds. */
+    @field:Min(1) @field:Max(86400)
+    val clockSkewSeconds: Int = 600,
 ) : StudySetting {
 
     @JsonIgnore

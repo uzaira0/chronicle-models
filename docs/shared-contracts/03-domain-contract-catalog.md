@@ -16,6 +16,20 @@ This catalog names each shared concept, its canonical owner, required consumers,
 | iOS Screen Time captures | `chronicle-server/.../storage/ScreenTimeUsageCaptures.kt`, `ScreenTimeUsageUploadService.kt` | Bare iOS upload, export, survey usage; [column dictionary](../../../docs/PILOT-DATA.md#ios-screen-time) |
 | Database tables/RLS/export behavior | `chronicle-server/src/main/resources/db/migration/` and backend services | Backend ingestion, streamed exports, contract tests only |
 
+## Captured time zones
+
+The upload limit is 100 UTF-16 code units. OpenAPI declares both the standard
+`maxLength` (Unicode code points) and the application limit `x-maxLengthUtf16`.
+The Kotlin generator checks each captured zone against `AndroidSensorSample.timezone`.
+Swift counts `utf16` units. The same limit applies to the sensor and battery protobuf
+parsers. A supplementary character consumes two units.
+
+Android and protobuf use `timezone`. Research JSON uses `zone` and Screen Time
+uses `timezoneIdentifier`. These spellings remain in queued records and requests.
+Fresh PG19 stores exact text in `time_zones.name` or `android_usage_events.timezone`.
+PostgreSQL `char_length` counts code points, so the application checks the limit before
+storage. There is no new database constraint, truncation or change to downloads.
+
 ## Collection Sources
 
 Each source is one platform API on one platform (`android_*`, `ios_*`), with its own upload path, request schema, table and export type; see `docs/design/per-platform-collection-sources.md` in the root repository. Source ids are stable external IDs. The canonical states are:
@@ -120,9 +134,12 @@ Required catalog fields:
 - Required identity/scoping fields.
 - Backend handler and table target.
 
-Initial fixture families should cover:
+The [fixture registry](../../fixtures/payloads/registry.json) covers these envelopes.
 
 - Android sensor data.
+- Android usage events, including activity class, lifecycle and user fields.
+- Android upload diagnostics.
+- Android sensor availability and display context.
 - Screen Time usage (record schema 1, `screen-time-usage`).
 - Screen Time usage with hour totals (record schema 2, `screen-time-usage-v2`).
 - Device settings.
@@ -136,6 +153,7 @@ Initial fixture families should cover:
 - Connectivity state.
 - App network usage.
 - iOS device enrollment.
+- iOS screen state, motion activity, pedometer, battery, network path, sound classification and user identification.
 
 ## Backward Compatibility
 

@@ -1,6 +1,7 @@
 package com.openlattice.chronicle.collection
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.openlattice.chronicle.generated.MAX_CAPTURED_ZONE_LENGTH
 import java.time.OffsetDateTime
 
 /**
@@ -48,6 +49,7 @@ public data class AndroidSleepEvent(
     public val motion: Int? = null,
 ) {
     init {
+        require(timezone.length <= MAX_CAPTURED_ZONE_LENGTH) { "Timezone exceeds maximum length" }
         require(id.isNotBlank()) { "AndroidSleepEvent.id must not be blank" }
         require(timezone.isNotBlank()) { "AndroidSleepEvent.timezone must not be blank" }
         confidence?.let { require(it in 0..100) { "AndroidSleepEvent.confidence must be 0..100: $it" } }

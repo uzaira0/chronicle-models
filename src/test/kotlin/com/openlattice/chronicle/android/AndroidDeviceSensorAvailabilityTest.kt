@@ -15,8 +15,6 @@ class AndroidDeviceSensorAvailabilityTest {
     private val smile = TestMappers.smile()
 
     private val report = AndroidDeviceSensorAvailability(
-        participantId = "p1",
-        randomDeviceId = "d1",
         availableSensors = setOf(AndroidSensorType.accelerometer),
         screenWidthPixels = 1080,
         screenHeightPixels = 2400,
@@ -25,6 +23,20 @@ class AndroidDeviceSensorAvailabilityTest {
         screenXdpi = 409.432f,
         screenYdpi = 411.891f,
     )
+
+    @Test
+    fun identityIsOnlyOnStudyReads() {
+        for (mapper in listOf(json, smile)) {
+            val upload = mapper.readTree(mapper.writeValueAsBytes(report))
+            val read = mapper.readTree(mapper.writeValueAsBytes(StudySensorAvailability("p1", "d1", report)))
+            assertNull(upload.get("participantId"))
+            assertNull(upload.get("randomDeviceId"))
+            assertEquals("p1", read.path("participantId").textValue())
+            assertEquals("d1", read.path("randomDeviceId").textValue())
+            assertEquals(upload.size() + 2, read.size())
+            upload.fields().forEachRemaining { (key, value) -> assertEquals(value, read.get(key)) }
+        }
+    }
 
     @Test
     fun theExactPixelsPerInchSurviveJsonAndSmile() {

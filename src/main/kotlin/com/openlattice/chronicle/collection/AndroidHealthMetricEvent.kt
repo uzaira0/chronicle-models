@@ -1,6 +1,7 @@
 package com.openlattice.chronicle.collection
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.openlattice.chronicle.generated.MAX_CAPTURED_ZONE_LENGTH
 import java.time.OffsetDateTime
 
 /**
@@ -53,6 +54,7 @@ public data class AndroidHealthMetricEvent(
     public val sourcePackage: String? = null,
 ) {
     init {
+        require(timezone.length <= MAX_CAPTURED_ZONE_LENGTH) { "Timezone exceeds maximum length" }
         require(id.isNotBlank()) { "AndroidHealthMetricEvent.id must not be blank" }
         require(timezone.isNotBlank()) { "AndroidHealthMetricEvent.timezone must not be blank" }
         require(unit.isNotBlank()) { "AndroidHealthMetricEvent.unit must not be blank" }

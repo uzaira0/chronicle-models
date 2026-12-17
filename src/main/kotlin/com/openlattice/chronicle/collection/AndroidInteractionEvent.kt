@@ -1,6 +1,7 @@
 package com.openlattice.chronicle.collection
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.openlattice.chronicle.generated.MAX_CAPTURED_ZONE_LENGTH
 import java.time.OffsetDateTime
 
 /**
@@ -179,6 +180,7 @@ public data class AndroidInteractionEvent(
     public val scrollReversed: Boolean? = null,
 ) {
     init {
+        require(timezone.length <= MAX_CAPTURED_ZONE_LENGTH) { "Timezone exceeds maximum length" }
         require(gridRows >= 1) {
             "AndroidInteractionEvent.gridRows must be at least 1: $gridRows"
         }

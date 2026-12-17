@@ -19,6 +19,15 @@ class IosSourceRecordsTest {
         return text
     }
 
+    @Test fun capturedZoneLengthCountsUtf16Units() {
+        fun row(name: String) = IosBatteryEvent(id, at, name, state = IosBatteryState.unknown,
+            lowPowerMode = false, observedBy = IosObservation.notification)
+        for (name in listOf("a".repeat(100), "😀".repeat(50))) {
+            roundTrips(row(name))
+            assertThrows { row(name + "x") }
+        }
+    }
+
     @Test fun recordsKeepTheCapturedOffsetAndZone() {
         val text = roundTrips(IosBatteryEvent(id, at, zone, null, level = 0.42, state = IosBatteryState.charging,
             lowPowerMode = true, observedBy = IosObservation.notification))

@@ -1,6 +1,7 @@
 package com.openlattice.chronicle.data
 
 import java.time.OffsetDateTime
+import java.util.UUID
 
 /**
  * A closed capture window on the server's clock: a pause, completion, archive or processing block, `[start, end)`.
@@ -16,6 +17,9 @@ public data class CaptureWindow(val start: OffsetDateTime, val end: OffsetDateTi
  */
 public data class HardStop(val generation: Long, val at: OffsetDateTime)
 
+/** Apply only to the responding enrollment. Recorded times equal to [cutoffAt] survive. */
+public data class PurgeCutoff(val operationId: UUID, val cutoffAt: OffsetDateTime)
+
 /**
  * The phone's status poll: the participation status, every closed capture window, the latest hard stop (null before
  * the first), and the server's clock at the response, which the phone's server clock is measured from.
@@ -26,4 +30,5 @@ public data class MobileParticipationStatus(
     val captureWindows: List<CaptureWindow> = emptyList(),
     val hardStop: HardStop? = null,
     val iosUserIdentificationClockReversal: Boolean? = null,
+    val purgeCutoff: PurgeCutoff? = null,
 )

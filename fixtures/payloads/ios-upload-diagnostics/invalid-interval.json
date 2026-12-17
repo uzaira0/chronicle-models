@@ -1,0 +1,14 @@
+{
+  "events": [
+    {
+      "id": "019f1af9-b400-7001-8000-000000000001",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "APP_CRASH",
+      "count": 2,
+      "firstOccurredAt": "2026-07-01T00:00:00Z",
+      "lastOccurredAt": "2026-07-01T00:00:00Z"
+    }
+  ],
+  "lossCounts": []
+}

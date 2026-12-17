@@ -1,6 +1,7 @@
 package com.openlattice.chronicle.collection
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.openlattice.chronicle.generated.MAX_CAPTURED_ZONE_LENGTH
 import java.time.OffsetDateTime
 
 /** Whether a notification was posted or removed. */
@@ -48,6 +49,7 @@ public data class AndroidNotificationActivityEvent(
     public val importance: Int? = null,
 ) {
     init {
+        require(timezone.length <= MAX_CAPTURED_ZONE_LENGTH) { "Timezone exceeds maximum length" }
         require(id.isNotBlank()) { "AndroidNotificationActivityEvent.id must not be blank" }
         require(timezone.isNotBlank()) { "AndroidNotificationActivityEvent.timezone must not be blank" }
         require(packageName.isNotBlank()) { "AndroidNotificationActivityEvent.packageName must not be blank" }

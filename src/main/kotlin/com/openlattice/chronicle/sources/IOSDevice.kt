@@ -1,6 +1,7 @@
 package com.openlattice.chronicle.sources
 
 import com.fasterxml.jackson.annotation.JsonCreator
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
 import java.util.*
@@ -11,11 +12,8 @@ import java.util.*
  * TODO: We are unfortunately stuck with this typo forever until we migrate the json stored in the db.
  * Describes an iOS device: https://developer.apple.com/documentation/uikit/uidevice
  */
+@JsonIgnoreProperties("name", "randomDeviceId")
 public class IOSDevice @JsonCreator constructor(
-        @field:NotBlank(message = "Device name is required")
-        @field:Size(max = 255, message = "Device name exceeds maximum length")
-        public val name: String,
-
         @field:NotBlank(message = "System name is required")
         @field:Size(max = 100, message = "System name exceeds maximum length")
         public val systemName: String,
@@ -32,10 +30,6 @@ public class IOSDevice @JsonCreator constructor(
         @field:Size(max = 50, message = "Version exceeds maximum length")
         public val version: String,
 
-        @field:NotBlank(message = "Random device ID is required")
-        @field:Size(max = 255, message = "Random device ID exceeds maximum length")
-        public val randomDeviceId: String,
-
         @field:Size(max = 500, message = "APN device token exceeds maximum length")
         public val apnDeviceToken: String = "" //This is the token for device push notifications.
 ) : SourceDevice {
@@ -48,20 +42,17 @@ public class IOSDevice @JsonCreator constructor(
             return false
         }
 
-        return name == other.name &&
-                systemName == other.systemName &&
+        return systemName == other.systemName &&
                 model == other.model &&
                 localizedModel == other.localizedModel &&
-                version == other.version &&
-                randomDeviceId == other.randomDeviceId
-
+                version == other.version
     }
 
     override fun hashCode(): Int {
-        return Objects.hash(name, systemName, model, localizedModel, version, randomDeviceId)
+        return Objects.hash(systemName, model, localizedModel, version)
     }
 
     override fun toString(): String {
-        return "IOSDevice{name=$name, systemName=$systemName, model=$model, localizedModel=$localizedModel, version=$version, randomDeviceId=$randomDeviceId }"
+        return "IOSDevice{systemName=$systemName, model=$model, localizedModel=$localizedModel, version=$version}"
     }
 }

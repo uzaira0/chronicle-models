@@ -55,11 +55,12 @@ class PayloadFixtureTest {
     fun registryCoversAllDocRequiredFamilies() {
         val required = setOf(
             "android-sensor-data", "screen-time-usage", "screen-time-usage-v2",
+            "android-usage-events", "android-upload-diagnostics", "android-sensor-availability",
             "device-settings", "battery-telemetry", "interaction-events",
             "app-audio-activity", "app-audio-content", "notification-activity",
             "sleep-events", "activity-recognition", "health-metrics",
             "connectivity-state", "app-network-usage",
-            "ios-device",
+            "ios-device", "ios-upload-diagnostics", "android-release-diagnostics",
             "ios-screen-state", "ios-motion-activity", "ios-pedometer", "ios-battery", "ios-network-path",
             "ios-sound-classification", "ios-user-identification",
         )
@@ -148,10 +149,10 @@ class PayloadFixtureTest {
         }
         // Floor, not equality-with-the-filter (which is true by construction): if a
         // registry edit nulls out jvmClass en masse, zero round-trips must FAIL here,
-        // not pass vacuously. 20 of 22 families carry a jvmClass today.
+        // not pass vacuously. The registry also includes non-JVM envelopes.
         assertTrue(
-            "round-trip coverage collapsed: only $familiesChecked families exercised (expected >= 19)",
-            familiesChecked >= 19,
+            "round-trip coverage collapsed: only $familiesChecked families exercised (expected >= 22)",
+            familiesChecked >= 22,
         )
     }
 
@@ -199,6 +200,9 @@ class PayloadFixtureTest {
             "android_connectivity" to "connectivity-state",
             "android_app_network_usage" to "app-network-usage",
             "android_device_settings" to "device-settings",
+            "android_usage_events" to "android-usage-events",
+            "android_upload_diagnostics" to "android-upload-diagnostics",
+            "android_sensor_availability" to "android-sensor-availability",
             "ios_screen_time" to "screen-time-usage-v2",
             "ios_screen_state" to "ios-screen-state",
             "ios_motion_activity" to "ios-motion-activity",
@@ -211,11 +215,8 @@ class PayloadFixtureTest {
 
         // Documented exceptions: active sources whose payloads have no fixture family of their own.
         val documentedExceptions = mapOf(
-            "android_usage_events" to "ChronicleUsageEvent pipeline (AppDataUploadService -> chronicle_usage_events); no fixture family yet",
             "android_usage_events_activity_class" to "activity-class column riding android_usage_events payloads; no separate upload envelope",
             "android_device_lifecycle" to "device-state transitions ride the usage-event pipeline; no separate upload envelope",
-            "android_upload_diagnostics" to "operational diagnostics only; covered by AndroidUploadDiagnosticEventTest",
-            "android_sensor_availability" to "device capability snapshot (android_device_sensor_availability); not in the doc-03 fixture catalog",
             "android_questionnaire" to "reminders only; answers go through the survey pipeline",
             "android_user_identification" to "device-user choice rides usage events (username); no separate upload envelope",
         )

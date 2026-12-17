@@ -22,5 +22,6 @@ package com.openlattice.chronicle.data;
 public enum FileType {
     csv,
     json,
-    yaml
+    yaml,
+    parquet
 }

@@ -1,6 +1,7 @@
 package com.openlattice.chronicle.collection
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.openlattice.chronicle.generated.MAX_CAPTURED_ZONE_LENGTH
 import java.time.OffsetDateTime
 
 /** Detected activity class, from Play Services `DetectedActivity` types. */
@@ -42,6 +43,7 @@ public data class AndroidActivityRecognitionEvent(
     public val transitionType: ActivityTransitionType? = null,
 ) {
     init {
+        require(timezone.length <= MAX_CAPTURED_ZONE_LENGTH) { "Timezone exceeds maximum length" }
         require(id.isNotBlank()) { "AndroidActivityRecognitionEvent.id must not be blank" }
         require(timezone.isNotBlank()) { "AndroidActivityRecognitionEvent.timezone must not be blank" }
         require(confidence in 0..100) { "AndroidActivityRecognitionEvent.confidence must be 0..100: $confidence" }

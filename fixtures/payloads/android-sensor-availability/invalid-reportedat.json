@@ -1,0 +1,11 @@
+{
+  "availableSensors": [
+    "accelerometer",
+    "gyroscope"
+  ],
+  "reportedAt": "invalid",
+  "screenWidthPixels": 1200,
+  "screenHeightPixels": 1920,
+  "screenDensityDpi": 240,
+  "displayRotation": 0
+}

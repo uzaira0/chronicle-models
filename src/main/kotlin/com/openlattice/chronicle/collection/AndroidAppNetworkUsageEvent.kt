@@ -1,6 +1,7 @@
 package com.openlattice.chronicle.collection
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.openlattice.chronicle.generated.MAX_CAPTURED_ZONE_LENGTH
 import java.time.OffsetDateTime
 
 /** Network type a [AndroidAppNetworkUsageEvent] bucket is for, from `NetworkStatsManager`. */
@@ -38,6 +39,7 @@ public data class AndroidAppNetworkUsageEvent(
     public val bucketEndMillis: Long,
 ) {
     init {
+        require(timezone.length <= MAX_CAPTURED_ZONE_LENGTH) { "Timezone exceeds maximum length" }
         require(id.isNotBlank()) { "AndroidAppNetworkUsageEvent.id must not be blank" }
         require(timezone.isNotBlank()) { "AndroidAppNetworkUsageEvent.timezone must not be blank" }
         require(packageName.isNotBlank()) { "AndroidAppNetworkUsageEvent.packageName must not be blank" }

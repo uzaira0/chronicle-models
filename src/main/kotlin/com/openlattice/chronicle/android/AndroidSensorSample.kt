@@ -1,5 +1,6 @@
 package com.openlattice.chronicle.android
 
+import com.openlattice.chronicle.generated.MAX_CAPTURED_ZONE_LENGTH
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
@@ -17,7 +18,7 @@ public data class AndroidSensorSample(
         val timestamp: OffsetDateTime,
 
         @field:NotBlank(message = "Timezone is required")
-        @field:Size(max = 100, message = "Timezone exceeds maximum length")
+        @field:Size(max = MAX_CAPTURED_ZONE_LENGTH, message = "Timezone exceeds maximum length")
         val timezone: String,
 
         val x: Float? = null,

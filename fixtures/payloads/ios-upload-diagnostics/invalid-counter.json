@@ -1,0 +1,12 @@
+{
+  "events": [],
+  "lossCounts": [
+    {
+      "day": "2026-07-01",
+      "source": "ios_screen_time",
+      "reason": "dropped",
+      "lossCount": 3,
+      "counterSequence": -1
+    }
+  ]
+}

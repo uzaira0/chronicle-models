@@ -26,6 +26,13 @@ class BatterySampleTest {
         health = BatteryHealth.GOOD,
     )
 
+    @Test fun capturedZoneLengthCountsUtf16Units() {
+        for (zone in listOf("a".repeat(100), "😀".repeat(50))) {
+            assertEquals(zone, sample().copy(timezone = zone).timezone)
+            assertThrows { sample().copy(timezone = zone + "x") }
+        }
+    }
+
     @Test fun testValidSampleConstructs() {
         assertEquals(80, sample().levelPercent)
     }

@@ -1,6 +1,7 @@
 package com.openlattice.chronicle.collection
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.openlattice.chronicle.generated.MAX_CAPTURED_ZONE_LENGTH
 import java.time.OffsetDateTime
 
 /**
@@ -102,6 +103,7 @@ public data class AndroidAudioActivityEvent(
     public val callActive: Boolean? = null,
 ) {
     init {
+        require(timezone.length <= MAX_CAPTURED_ZONE_LENGTH) { "Timezone exceeds maximum length" }
         require(id.isNotBlank()) { "AndroidAudioActivityEvent.id must not be blank" }
         require(timezone.isNotBlank()) { "AndroidAudioActivityEvent.timezone must not be blank" }
         mediaVolume?.let { require(it >= 0) { "AndroidAudioActivityEvent.mediaVolume must be non-negative: $it" } }
