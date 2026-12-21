@@ -21,5 +21,7 @@ import com.openlattice.chronicle.timeusediary.TimeUseDiarySettings
     JsonSubTypes.Type(value = StudyParticipantPolicy::class, name = "com.openlattice.chronicle.study.StudyParticipantPolicy"),
     JsonSubTypes.Type(value = StudyWithdrawalSetting::class, name = "com.openlattice.chronicle.study.StudyWithdrawalSetting"),
     JsonSubTypes.Type(value = AppUsageSurveySetting::class, name = "com.openlattice.chronicle.study.AppUsageSurveySetting"),
+    JsonSubTypes.Type(value = CollectionModeSetting::class, name = "com.openlattice.chronicle.study.CollectionModeSetting"),
+    JsonSubTypes.Type(value = SilenceFormSetting::class, name = "com.openlattice.chronicle.study.SilenceFormSetting"),
 )
 public interface StudySetting

@@ -23,6 +23,13 @@ public enum class BatteryPlugType {
     DOCK,
 }
 
+/**
+ * What produced a battery row: the scheduled sample, or a change timed at the change by the receiver registered in the
+ * always-running collection path (combined-file codes: POWER_CONNECTED 0x10003, POWER_DISCONNECTED 0x10004,
+ * BATTERY_LOW 0x10001, BATTERY_OKAY 0x10002).
+ */
+public enum class BatteryTrigger { SAMPLE, POWER_CONNECTED, POWER_DISCONNECTED, BATTERY_LOW, BATTERY_OKAY }
+
 /** Reported battery health at sample time. */
 public enum class BatteryHealth {
     UNKNOWN,
@@ -71,6 +78,8 @@ public data class BatterySample(
     public val health: BatteryHealth,
     /** Collector build recorded at capture; null when an older collector did not preserve it. */
     public val producerVersion: String? = null,
+    /** What produced this row. */
+    public val trigger: BatteryTrigger = BatteryTrigger.SAMPLE,
 ) {
     init {
         require(timezone.length <= MAX_CAPTURED_ZONE_LENGTH) { "Timezone exceeds maximum length" }

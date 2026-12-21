@@ -1,0 +1,16 @@
+{
+  "events": [
+    {
+      "id": "019f1b70-b8c0-7001-8000-00000000001d",
+      "day": "2026-07-01",
+      "moduleFamily": "USAGE_LIFECYCLE",
+      "issueCode": "SCREEN_TIME_READ",
+      "count": 1,
+      "firstOccurredAt": "2026-07-01T02:10:00Z",
+      "lastOccurredAt": "2026-07-01T02:10:00Z",
+      "readOutcome": "READ",
+      "hoursRead": 6
+    }
+  ],
+  "lossCounts": []
+}

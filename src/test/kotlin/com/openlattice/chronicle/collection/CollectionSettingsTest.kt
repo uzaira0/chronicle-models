@@ -176,6 +176,23 @@ class CollectionSettingsTest {
         assertEquals(android, json.readValue(text, AndroidCollectionSettings::class.java))
     }
 
+    /** The phones read the silence form length and the Original Chronicle switch from their settings response. */
+    @Test fun phoneSettingsCarryTheSilenceFormLengthAndTheOriginalChronicleSwitch() {
+        val android = AndroidCollectionSettings(3, 2, emptyMap(), silentAfterHours = 48, originalChronicle = true)
+        val text = json.writeValueAsString(android)
+        assertTrue(text, text.contains("\"silentAfterHours\":48") && text.contains("\"originalChronicle\":true"))
+        assertEquals(android, json.readValue(text, PlatformCollectionSettings::class.java))
+        val ios = IosCollectionSettings(3, 2, emptyMap(), silentAfterHours = 24, originalChronicle = true)
+        assertEquals(ios, json.readValue(json.writeValueAsString(ios), IosCollectionSettings::class.java))
+        val plain = json.readValue("""{"platform":"android","version":3,"settingsVersion":2,"sources":{}}""",
+            AndroidCollectionSettings::class.java)
+        assertNull(plain.silentAfterHours)
+        assertFalse(plain.originalChronicle)
+        val off = json.writeValueAsString(AndroidCollectionSettings(3, 2, emptyMap()))
+        assertFalse("an absent silence form is left out", off.contains("silentAfterHours"))
+        assertTrue(off, off.contains("\"originalChronicle\":false"))
+    }
+
     @Test fun aDeviceIgnoresSourcesAndFieldsItDoesNotKnow() {
         val read = json.readValue(
             """{"platform":"android","version":3,"settingsVersion":2,"futureField":1,"sources":{
@@ -221,7 +238,7 @@ class CollectionSettingsTest {
         val all = StudySettings(mapOf(StudySettingType.DataCollection to CollectionSettings.defaults()))
         val off = collectionSettingsForFeatures(all, emptySet()).collection()
         assertEquals(setOf(AndroidCollectionSource.UPLOAD_DIAGNOSTICS), off.android.effectiveEnabledSources())
-        assertTrue(off.ios.effectiveEnabledSources().isEmpty())
+        assertEquals(setOf(IosCollectionSource.CHRONICLE_DIAGNOSTICS), off.ios.effectiveEnabledSources())
         val on = collectionSettingsForFeatures(all, setOf(StudyFeature.CHRONICLE_DATA_COLLECTION.name)).collection()
         assertEquals(CollectionSettings.defaults().android.effectiveEnabledSources(), on.android.effectiveEnabledSources())
     }

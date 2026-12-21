@@ -27,6 +27,12 @@ public class StudySettings @JsonCreator(mode = JsonCreator.Mode.DELEGATING) cons
         require(StudySettingType.Withdrawal !in settings || settings[StudySettingType.Withdrawal] is StudyWithdrawalSetting) {
             "Invalid withdrawal setting"
         }
+        require(StudySettingType.CollectionMode !in settings || settings[StudySettingType.CollectionMode] is CollectionModeSetting) {
+            "CollectionMode requires the preset and Original Chronicle switch"
+        }
+        require(StudySettingType.SilenceForm !in settings || settings[StudySettingType.SilenceForm] is SilenceFormSetting) {
+            "SilenceForm requires the silence length"
+        }
     }
     /** The DataCollection setting, or every source at its default when the study names none. */
     public fun collection(): CollectionSettings =
@@ -40,6 +46,15 @@ public class StudySettings @JsonCreator(mode = JsonCreator.Mode.DELEGATING) cons
 
     /** The study time zone; survey days and exports use it. */
     public fun timeZone(): ZoneId = configuredTimeZone() ?: ZoneId.of("UTC")
+
+    public fun collectionMode(): CollectionModeSetting =
+        get(StudySettingType.CollectionMode) as? CollectionModeSetting ?: CollectionModeSetting()
+
+    /** True when the study collects exactly as previous Chronicle (the Original Chronicle switch). */
+    public fun originalChronicle(): Boolean = collectionMode().originalChronicle
+
+    public fun silenceForm(): SilenceFormSetting =
+        get(StudySettingType.SilenceForm) as? SilenceFormSetting ?: SilenceFormSetting()
 
     public fun withdrawal(): StudyWithdrawalSetting =
         get(StudySettingType.Withdrawal) as? StudyWithdrawalSetting ?: StudyWithdrawalSetting()

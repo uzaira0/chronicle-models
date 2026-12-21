@@ -77,7 +77,7 @@ class CollectionSourceCatalogTest {
         }
         assertEquals(
             setOf("android_usage_events", "android_device_lifecycle", "android_upload_diagnostics",
-                "android_sensor_availability", "android_questionnaire", "android_battery", "ios_screen_time"),
+                "android_questionnaire", "android_battery", "ios_screen_time", "ios_chronicle_diagnostics"),
             CollectionSource.entries.filter { it.defaultEnabled }.map { it.id }.toSet(),
         )
     }
@@ -100,8 +100,8 @@ class CollectionSourceCatalogTest {
         }
     }
 
-    @Test fun theAppStoreBuildCarriesOnlyScreenTime() {
-        assertEquals(setOf(IosCollectionSource.SCREEN_TIME),
+    @Test fun theAppStoreBuildCarriesOnlyScreenTimeAndChronicleDiagnostics() {
+        assertEquals(setOf(IosCollectionSource.SCREEN_TIME, IosCollectionSource.CHRONICLE_DIAGNOSTICS),
             IosCollectionSource.entries.filter { IosBuild.app_store in it.builds }.toSet())
         IosCollectionSource.activeSources.forEach { assertTrue(it.id, IosBuild.research in it.builds) }
     }
@@ -117,7 +117,7 @@ class CollectionSourceCatalogTest {
         assertFalse(DeviceCollectionCapability.mayBeUnavailable(AndroidFlavour.research, AndroidCollectionSource.BATTERY))
         assertFalse(DeviceCollectionCapability.mayBeUnavailable(
             AndroidFlavour.research, AndroidCollectionSource.USAGE_EVENTS))
-        // The App Store build lacks everything but Screen Time; the research build may lack device-dependent sources.
+        // The App Store build lacks everything but Screen Time and Chronicle Diagnostics; the research build may lack device-dependent sources.
         assertTrue(DeviceCollectionCapability.mayBeUnavailable(IosBuild.app_store, IosCollectionSource.BATTERY))
         assertFalse(DeviceCollectionCapability.mayBeUnavailable(IosBuild.app_store, IosCollectionSource.SCREEN_TIME))
         assertTrue(DeviceCollectionCapability.mayBeUnavailable(IosBuild.research, IosCollectionSource.PEDOMETER))
@@ -135,7 +135,8 @@ class CollectionSourceCatalogTest {
         IosCollectionSource.entries.filter { IosBuild.app_store !in it.builds }.forEach { source ->
             assertFalse(source.id, source.defaultEnabled)
         }
-        assertEquals(setOf(IosCollectionSource.SCREEN_TIME), CollectionSettings.defaults().ios.effectiveEnabledSources())
+        assertEquals(setOf(IosCollectionSource.SCREEN_TIME, IosCollectionSource.CHRONICLE_DIAGNOSTICS),
+            CollectionSettings.defaults().ios.effectiveEnabledSources())
     }
 
     @Test fun healthConnectRecordTypesHaveStableWireIds() {

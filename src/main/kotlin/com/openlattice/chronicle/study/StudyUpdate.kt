@@ -1,5 +1,6 @@
 package com.openlattice.chronicle.study
 
+import com.fasterxml.jackson.annotation.JsonIgnore
 import com.google.common.base.Preconditions
 import jakarta.validation.Valid
 import jakarta.validation.constraints.DecimalMax
@@ -32,7 +33,6 @@ public data class StudyUpdate(
     @field:Size(max = 500, message = "Version exceeds maximum length")
     val version: String? = null,
 
-    @field:Valid
     val settings: StudySettings? = null,
 
     val modules: Map<StudyFeature, Any>? = null,
@@ -44,6 +44,13 @@ public data class StudyUpdate(
     @field:Pattern(regexp = "^[a-zA-Z]*$", message = "Storage name must contain only alphabetic characters")
     val storage: String? = null,
 ) {
+    /**
+     * Each setting for Bean Validation. `@Valid` belongs on a type argument, and [StudySettings] is a map class with
+     * none at [settings]: on that property hibernate-validator logs HV000271 for the deprecated form.
+     */
+    @get:JsonIgnore
+    val settingsByType: Map<StudySettingType, @Valid StudySetting>? get() = settings
+
     init {
         Preconditions.checkArgument(
             title == null || title.isNotBlank(),

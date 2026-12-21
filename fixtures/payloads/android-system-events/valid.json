@@ -1,0 +1,35 @@
+[
+  {
+    "id": "019f1ca5-d600-7000-8000-000000000101",
+    "eventType": 16,
+    "interactionType": "Screen Non-interactive",
+    "appPackageName": "android",
+    "timestamp": "2026-07-01T12:00:00Z",
+    "timezone": "UTC",
+    "timezoneProvenance": "observed_change_log",
+    "usageIdentityVersion": 2,
+    "uncertainReread": false
+  },
+  {
+    "id": "019f1ca5-d600-7000-8000-000000000102",
+    "eventType": 65648,
+    "interactionType": "Android Updated",
+    "appPackageName": "android",
+    "timestamp": "2026-07-01T12:05:00Z",
+    "timezone": "UTC",
+    "androidVersion": "16",
+    "androidSdk": 36,
+    "androidBuild": "BP2A.250605.031",
+    "securityPatch": "2026-06-05",
+    "previousAndroidVersion": "15"
+  },
+  {
+    "id": "019f1ca5-d600-7000-8000-000000000103",
+    "eventType": 65616,
+    "interactionType": "Clock Set Manually",
+    "appPackageName": "android",
+    "timestamp": "2026-07-01T12:06:00Z",
+    "timezone": "UTC",
+    "clockShiftMillis": -3600000
+  }
+]

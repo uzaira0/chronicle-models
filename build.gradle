@@ -84,6 +84,8 @@ tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
 // walking up from user.dir when the property is absent (e.g. IDE runs).
 tasks.withType(Test).configureEach {
     systemProperty 'chronicle.models.root', projectDir.absolutePath
+    // The fixtures are read at test time, so a fixture edit must rerun the tests instead of leaving them up to date.
+    inputs.dir(layout.projectDirectory.dir('fixtures')).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('payloadFixtures')
 }
 
 dependencies {

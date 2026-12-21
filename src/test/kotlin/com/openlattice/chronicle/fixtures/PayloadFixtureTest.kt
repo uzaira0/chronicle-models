@@ -2,11 +2,15 @@ package com.openlattice.chronicle.fixtures
 
 import com.fasterxml.jackson.core.JacksonException
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.databind.node.ObjectNode
+import com.openlattice.chronicle.collection.AndroidSharedDeviceUseAnswer
+import com.openlattice.chronicle.collection.IosUserIdentificationPrompt
 import com.openlattice.chronicle.collection.AndroidCollectionSource
 import com.openlattice.chronicle.collection.CollectionSource
 import com.openlattice.chronicle.collection.IosCollectionSource
 import com.openlattice.chronicle.collection.TestMappers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -63,6 +67,7 @@ class PayloadFixtureTest {
             "ios-device", "ios-upload-diagnostics", "android-release-diagnostics",
             "ios-screen-state", "ios-motion-activity", "ios-pedometer", "ios-battery", "ios-network-path",
             "ios-sound-classification", "ios-user-identification",
+            "android-system-events", "android-in-app-sections", "android-shared-device-use", "android-notifications",
         )
         val families = FixtureRegistry.load(repoRoot, knownSourceIds).families.map { it.family }.toSet()
         assertEquals("registry families must match the doc-03 catalog set", required, families)
@@ -141,7 +146,9 @@ class PayloadFixtureTest {
             family.fixtureFiles.filterNot { it.contains("/invalid-") }.forEach { path ->
                 val first = decodeFixture(json, File(repoRoot, path).readText(), clazz)
                 assertTrue("fixture $path decoded to nothing", first.isNotEmpty())
-                val reEncoded = json.writeValueAsString(if (first.size == 1) first.single() else first)
+                // A root-level list is written with its element type so polymorphic classes keep their type id.
+                val reEncoded = if (first.size == 1) json.writeValueAsString(first.single())
+                else json.writerFor(json.typeFactory.constructCollectionType(List::class.java, clazz)).writeValueAsString(first)
                 val second = decodeFixture(json, reEncoded, clazz)
                 assertEquals("semantic round-trip drift for $path", first, second)
             }
@@ -157,6 +164,22 @@ class PayloadFixtureTest {
     }
 
     // ===== Negative fixtures =====
+
+    @Test
+    fun immediatePromptsRejectSurveyOnlyAnswers() {
+        val prompts = mapOf(
+            "android-shared-device-use" to AndroidSharedDeviceUseAnswer::class.java,
+            "ios-user-identification" to IosUserIdentificationPrompt::class.java,
+        )
+        for ((family, type) in prompts) {
+            val row = json.readTree(File(repoRoot, "fixtures/payloads/$family/valid.json")).first() as ObjectNode
+            json.treeToValue(row, type)
+            for (answer in listOf("Study Participant With Someone Else", "I Don't Know")) {
+                row.put("answer", answer)
+                assertThrows("$family accepted $answer", JacksonException::class.java) { json.treeToValue(row, type) }
+            }
+        }
+    }
 
     @Test
     fun invalidFixturesFailDecodeOrInitValidation() {
@@ -202,7 +225,10 @@ class PayloadFixtureTest {
             "android_device_settings" to "device-settings",
             "android_usage_events" to "android-usage-events",
             "android_upload_diagnostics" to "android-upload-diagnostics",
-            "android_sensor_availability" to "android-sensor-availability",
+            "android_usage_events_activity_class" to "android-in-app-sections",
+            "android_device_lifecycle" to "android-system-events",
+            "android_user_identification" to "android-shared-device-use",
+            "android_notifications" to "android-notifications",
             "ios_screen_time" to "screen-time-usage-v2",
             "ios_screen_state" to "ios-screen-state",
             "ios_motion_activity" to "ios-motion-activity",
@@ -211,14 +237,12 @@ class PayloadFixtureTest {
             "ios_network_path" to "ios-network-path",
             "ios_sound_classification" to "ios-sound-classification",
             "ios_user_identification" to "ios-user-identification",
+            "ios_chronicle_diagnostics" to "ios-upload-diagnostics",
         )
 
         // Documented exceptions: active sources whose payloads have no fixture family of their own.
         val documentedExceptions = mapOf(
-            "android_usage_events_activity_class" to "activity-class column riding android_usage_events payloads; no separate upload envelope",
-            "android_device_lifecycle" to "device-state transitions ride the usage-event pipeline; no separate upload envelope",
             "android_questionnaire" to "reminders only; answers go through the survey pipeline",
-            "android_user_identification" to "device-user choice rides usage events (username); no separate upload envelope",
         )
 
         val activeIds = CollectionSource.entries.filter { it.active }.map { it.id }.toSet()

@@ -11,7 +11,18 @@ public enum class ThermalStatus { NONE, LIGHT, MODERATE, SEVERE, CRITICAL, EMERG
 public enum class RingerMode { NORMAL, SILENT, VIBRATE, UNKNOWN }
 
 /**
- * One content-free device-settings snapshot produced by the `device_settings` collection module.
+ * What produced a Settings History row: the scheduled snapshot, Battery Saver turning on or off (timed at the change;
+ * combined-file codes 0x10010 and 0x10011), or a usage-log type 5 configuration change.
+ */
+public enum class SettingsTrigger { SNAPSHOT, BATTERY_SAVER_ON, BATTERY_SAVER_OFF, CONFIGURATION_CHANGE }
+
+/**
+ * One Settings History row (`android_device_settings`): a content-free device-settings snapshot, a Battery Saver change
+ * or a configuration change. Chronicle only reads settings; it never changes one.
+ *
+ * Snapshot rows fill the setting fields; a CONFIGURATION_CHANGE row (usage-log type 5, [id] = the usage-log entry's
+ * clientEventId) names the android.content.res.Configuration fields that differ from the previous configuration in
+ * [configurationChanges] and leaves the setting fields null.
  *
  * A curated set of display / sound / accessibility / system toggles read from framework getters and
  * `Settings.*`. Every field is content-free and identity-free; nothing here reveals what the
@@ -74,6 +85,38 @@ public data class AndroidDeviceSettingsEvent(
     public val alarmVolumeMax: Int? = null,
     /** Ringer mode (normal / vibrate / silent), from `AudioManager.getRingerMode()`; when known. */
     public val ringerMode: RingerMode? = null,
+    /** What produced this row; older fixtures without it are snapshots. */
+    public val trigger: SettingsTrigger = SettingsTrigger.SNAPSHOT,
+    /** CONFIGURATION_CHANGE only: the Configuration field names that changed, such as orientation, uiMode, locales. */
+    public val configurationChanges: List<String>? = null,
+    /** Auto-lock time (`Settings.System.SCREEN_OFF_TIMEOUT`) in milliseconds; when known. */
+    public val screenTimeoutMillis: Long? = null,
+    /** Stay awake while charging (`Settings.Global.STAY_ON_WHILE_PLUGGED_IN` nonzero); when known. */
+    public val stayAwakeWhileCharging: Boolean? = null,
+    /** Automatic date and time (`Settings.Global.AUTO_TIME`); when known. */
+    public val autoTime: Boolean? = null,
+    /** Automatic time zone (`Settings.Global.AUTO_TIME_ZONE`); when known. */
+    public val autoTimeZone: Boolean? = null,
+    /** Whether a screen lock is set (`KeyguardManager.isDeviceSecure`); when known. */
+    public val screenLockSet: Boolean? = null,
+    /** Whether Android optimizes Chronicle's battery use (not `isIgnoringBatteryOptimizations`); when known. */
+    public val chronicleBatteryOptimized: Boolean? = null,
+    /** Whether Data Saver is on (`getRestrictBackgroundStatus` is not DISABLED); when known. */
+    public val dataSaverEnabled: Boolean? = null,
+    /** Package of the default home screen app (resolveActivity for ACTION_MAIN / CATEGORY_HOME); when known. */
+    public val homeScreenApp: String? = null,
+    /** Screen width in pixels (default display real metrics); when known. Moved from Sensor Availability. */
+    public val screenWidthPixels: Int? = null,
+    /** Screen height in pixels; when known. */
+    public val screenHeightPixels: Int? = null,
+    /** Display density bucket in dpi; when known. */
+    public val screenDensityDpi: Int? = null,
+    /** Exact pixels per inch along X (DisplayMetrics.xdpi); when known. */
+    public val screenXdpi: Float? = null,
+    /** Exact pixels per inch along Y (DisplayMetrics.ydpi); when known. */
+    public val screenYdpi: Float? = null,
+    /** Display rotation as a Surface.ROTATION_* ordinal (0..3); when known. */
+    public val displayRotation: Int? = null,
 ) {
     init {
         require(timezone.length <= MAX_CAPTURED_ZONE_LENGTH) { "Timezone exceeds maximum length" }
@@ -91,5 +134,14 @@ public data class AndroidDeviceSettingsEvent(
         notificationVolumeMax?.let { require(it >= 0) { "AndroidDeviceSettingsEvent.notificationVolumeMax must be non-negative: $it" } }
         alarmVolume?.let { require(it >= 0) { "AndroidDeviceSettingsEvent.alarmVolume must be non-negative: $it" } }
         alarmVolumeMax?.let { require(it >= 0) { "AndroidDeviceSettingsEvent.alarmVolumeMax must be non-negative: $it" } }
+        require((trigger == SettingsTrigger.CONFIGURATION_CHANGE) == (configurationChanges != null)) {
+            "configurationChanges is set exactly on CONFIGURATION_CHANGE rows"
+        }
+        screenTimeoutMillis?.let { require(it >= 0) { "AndroidDeviceSettingsEvent.screenTimeoutMillis must be non-negative: $it" } }
+        displayRotation?.let { require(it in 0..3) { "AndroidDeviceSettingsEvent.displayRotation must be 0..3: $it" } }
+        listOfNotNull(screenWidthPixels, screenHeightPixels, screenDensityDpi).forEach {
+            require(it > 0) { "AndroidDeviceSettingsEvent screen dimensions must be positive: $it" }
+        }
+        require(homeScreenApp == null || homeScreenApp.length <= 255) { "homeScreenApp is too long" }
     }
 }

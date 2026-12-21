@@ -3,6 +3,7 @@ package com.openlattice.chronicle.collection
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.openlattice.chronicle.generated.MAX_CAPTURED_ZONE_LENGTH
+import com.openlattice.chronicle.study.SharedDeviceUseAnswer
 import java.time.OffsetDateTime
 import java.util.UUID
 
@@ -217,13 +218,12 @@ public data class IosSoundClassificationWindow(
     }
 }
 
-public enum class IosUserIdentificationAnswer { participant, someone_else, no_answer }
-
 public enum class IosUserIdentificationTrigger { device_activity_threshold, shortcuts_action, participant }
 
 /**
- * ios_user_identification: the in-app question of who is using the phone. [answeredAt] is null exactly when the
- * answer is no_answer; [thresholdMinutes] is set exactly when DeviceActivityMonitor's threshold triggered the prompt.
+ * ios_user_identification (Shared Device Use): the in-app question of who is using the phone. [answer] holds the
+ * exact English string of [SharedDeviceUseAnswer] in every language; [answer] and [answeredAt] are null exactly when
+ * the prompt went unanswered; [thresholdMinutes] is set exactly when DeviceActivityMonitor's threshold triggered the prompt.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public data class IosUserIdentificationPrompt(
@@ -232,9 +232,9 @@ public data class IosUserIdentificationPrompt(
     override val zone: String,
     override val producerVersion: String? = null,
     val promptedAt: OffsetDateTime,
-    /** Raw device wall time, which can precede promptedAt after a clock change. Absent exactly for no_answer. */
+    /** Raw device wall time, which can precede promptedAt after a clock change. Absent exactly when unanswered. */
     val answeredAt: OffsetDateTime? = null,
-    val answer: IosUserIdentificationAnswer,
+    val answer: SharedDeviceUseAnswer? = null,
     val trigger: IosUserIdentificationTrigger,
     /** Absent (null) unless the usage threshold triggered the prompt. */
     val thresholdMinutes: Int? = null,
@@ -244,8 +244,8 @@ public data class IosUserIdentificationPrompt(
 
     init {
         requireRecordFields()
-        require((answer == IosUserIdentificationAnswer.no_answer) == (answeredAt == null)) {
-            "answeredAt is absent exactly when the answer is no_answer"
+        require((answer == null) == (answeredAt == null)) {
+            "answer and answeredAt are absent exactly when the prompt went unanswered"
         }
         require((trigger == IosUserIdentificationTrigger.device_activity_threshold) == (thresholdMinutes != null)) {
             "thresholdMinutes is set exactly when the usage threshold triggered the prompt"

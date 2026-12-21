@@ -18,4 +18,15 @@
   "temperatureDeciC" : 248,
   "voltageMillivolts" : 4080,
   "health" : "GOOD"
+}, {
+  "id" : "00000000-0000-4000-8000-000000000033",
+  "timestamp" : "2026-07-01T12:02:00Z",
+  "timezone" : "UTC",
+  "levelPercent" : 75,
+  "chargingState" : "CHARGING",
+  "plugType" : "USB",
+  "temperatureDeciC" : 249,
+  "voltageMillivolts" : 4101,
+  "health" : "GOOD",
+  "trigger" : "POWER_CONNECTED"
 } ]

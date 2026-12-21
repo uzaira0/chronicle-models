@@ -1,5 +1,6 @@
 package com.openlattice.chronicle.collection
 
+import com.openlattice.chronicle.study.SharedDeviceUseAnswer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -43,9 +44,9 @@ class IosSourceRecordsTest {
                 IosBatteryEvent::class.java))
         assertEquals(IosScreenStateEvent(id, at, zone, kind = IosScreenStateKind.monitoring, state = IosScreenState.started),
             json.readValue("{$base,\"kind\":\"monitoring\",\"state\":\"started\"}", IosScreenStateEvent::class.java))
-        assertEquals(IosUserIdentificationPrompt(id, at, zone, promptedAt = at, answer = IosUserIdentificationAnswer.no_answer,
+        assertEquals(IosUserIdentificationPrompt(id, at, zone, promptedAt = at, answer = null,
             trigger = IosUserIdentificationTrigger.participant),
-            json.readValue("{$base,\"promptedAt\":\"2026-12-03T22:41:07.25+05:30\",\"answer\":\"no_answer\"," +
+            json.readValue("{$base,\"promptedAt\":\"2026-12-03T22:41:07.25+05:30\"," +
                 "\"trigger\":\"participant\"}", IosUserIdentificationPrompt::class.java))
     }
 
@@ -56,8 +57,9 @@ class IosSourceRecordsTest {
         samples.filter { it.source.active }.forEach { record ->
             assertEquals(record.source.requestSchema, record::class.java.simpleName)
         }
-        // Every active iOS source but Screen Time (whose upload is the envelope) has exactly one record class.
-        assertEquals(IosCollectionSource.activeSources - IosCollectionSource.SCREEN_TIME,
+        // Every active iOS source but Screen Time and Chronicle Diagnostics (each uploads its own envelope) has
+        // exactly one record class.
+        assertEquals(IosCollectionSource.activeSources - IosCollectionSource.SCREEN_TIME - IosCollectionSource.CHRONICLE_DIAGNOSTICS,
             samples.map { it.source }.filter { it.active }.toSet())
         assertEquals("the planned HealthKit row", setOf(IosCollectionSource.HEALTHKIT),
             samples.map { it.source }.filterNot { it.active }.toSet())
@@ -70,7 +72,7 @@ class IosSourceRecordsTest {
         IosBatteryEvent(id, at, zone, null, 0.5, IosBatteryState.unplugged, false, IosObservation.launch_snapshot),
         IosNetworkPathEvent(id, at, zone, null, IosNetworkPathStatus.unsatisfied, emptySet(), false, false),
         IosSoundClassificationWindow(id, at, zone, null, at, 15, emptyList()),
-        IosUserIdentificationPrompt(id, at, zone, null, at, null, IosUserIdentificationAnswer.no_answer,
+        IosUserIdentificationPrompt(id, at, zone, null, at, null, null,
             IosUserIdentificationTrigger.shortcuts_action, null),
         IosHealthKitSample(id, at, zone, null, IosHealthKitQuantityType.STEP_COUNT, at, at, 1.0, "count", "com.apple.health"),
     )
@@ -90,7 +92,7 @@ class IosSourceRecordsTest {
         roundTrips(IosSoundClassificationWindow(id, at, zone, null, windowStart = at, windowSeconds = 15,
             labels = listOf(IosSoundLabel("speech", 0.81), IosSoundLabel("music", 0.12))))
         roundTrips(IosUserIdentificationPrompt(id, at, zone, null, promptedAt = at, answeredAt = at.plusSeconds(40),
-            answer = IosUserIdentificationAnswer.someone_else, trigger = IosUserIdentificationTrigger.device_activity_threshold,
+            answer = SharedDeviceUseAnswer.SOMEONE_ELSE, trigger = IosUserIdentificationTrigger.device_activity_threshold,
             thresholdMinutes = 30))
         val healthKit = roundTrips(IosHealthKitSample(id, at, zone, null, IosHealthKitQuantityType.HEART_RATE,
             startDate = at.minusMinutes(1), endDate = at, value = 64.0, unit = "count/min",
@@ -111,19 +113,19 @@ class IosSourceRecordsTest {
 
     @Test fun userIdentificationAnswersAreConsistent() {
         assertThrows {
-            IosUserIdentificationPrompt(id, at, zone, null, at, answeredAt = null, answer = IosUserIdentificationAnswer.participant,
+            IosUserIdentificationPrompt(id, at, zone, null, at, answeredAt = null, answer = SharedDeviceUseAnswer.STUDY_PARTICIPANT,
                 trigger = IosUserIdentificationTrigger.participant, thresholdMinutes = null)
         }
         assertThrows {
-            IosUserIdentificationPrompt(id, at, zone, null, at, answeredAt = at, answer = IosUserIdentificationAnswer.no_answer,
+            IosUserIdentificationPrompt(id, at, zone, null, at, answeredAt = at, answer = null,
                 trigger = IosUserIdentificationTrigger.participant, thresholdMinutes = null)
         }
         assertThrows {
-            IosUserIdentificationPrompt(id, at, zone, null, at, answeredAt = at, answer = IosUserIdentificationAnswer.participant,
+            IosUserIdentificationPrompt(id, at, zone, null, at, answeredAt = at, answer = SharedDeviceUseAnswer.STUDY_PARTICIPANT,
                 trigger = IosUserIdentificationTrigger.device_activity_threshold, thresholdMinutes = null)
         }
         assertThrows {
-            IosUserIdentificationPrompt(id, at, zone, null, at, answeredAt = at, answer = IosUserIdentificationAnswer.participant,
+            IosUserIdentificationPrompt(id, at, zone, null, at, answeredAt = at, answer = SharedDeviceUseAnswer.STUDY_PARTICIPANT,
                 trigger = IosUserIdentificationTrigger.shortcuts_action, thresholdMinutes = 30)
         }
     }
@@ -131,7 +133,7 @@ class IosSourceRecordsTest {
     @Test fun userIdentificationPreservesAReversedWallClockAnswer() {
         val answeredAt = at.minusSeconds(1)
         roundTrips(IosUserIdentificationPrompt(id, answeredAt, zone, null, at, answeredAt,
-            IosUserIdentificationAnswer.participant, IosUserIdentificationTrigger.participant))
+            SharedDeviceUseAnswer.STUDY_PARTICIPANT, IosUserIdentificationTrigger.participant))
     }
 
     @Test fun measuresAreBounded() {

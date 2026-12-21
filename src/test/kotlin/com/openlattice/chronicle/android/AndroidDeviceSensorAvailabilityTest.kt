@@ -6,23 +6,14 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * The availability report carries the display context that makes pixel coordinates interpretable: resolution,
- * density bucket, rotation, and the exact physical pixels per inch on each axis, from which the screen's physical
- * size follows (width / xdpi by height / ydpi inches).
+ * The hardware-sensor list is an operational report sent while a hardware sensor is on. It no longer carries the
+ * screen: those fields are Settings History (AndroidDeviceSettingsEventTest).
  */
 class AndroidDeviceSensorAvailabilityTest {
     private val json = TestMappers.json()
     private val smile = TestMappers.smile()
 
-    private val report = AndroidDeviceSensorAvailability(
-        availableSensors = setOf(AndroidSensorType.accelerometer),
-        screenWidthPixels = 1080,
-        screenHeightPixels = 2400,
-        screenDensityDpi = 420,
-        displayRotation = 1,
-        screenXdpi = 409.432f,
-        screenYdpi = 411.891f,
-    )
+    private val report = AndroidDeviceSensorAvailability(availableSensors = setOf(AndroidSensorType.accelerometer))
 
     @Test
     fun identityIsOnlyOnStudyReads() {
@@ -39,24 +30,11 @@ class AndroidDeviceSensorAvailabilityTest {
     }
 
     @Test
-    fun theExactPixelsPerInchSurviveJsonAndSmile() {
-        val text = json.writeValueAsString(report)
-        val node = json.readTree(text)
-        assertEquals(409.432, node.path("screenXdpi").asDouble(), 1e-3)
-        assertEquals(411.891, node.path("screenYdpi").asDouble(), 1e-3)
-        assertEquals(report, json.readValue(text, AndroidDeviceSensorAvailability::class.java))
+    fun theReportCarriesNoScreenFields() {
+        val node = json.readTree(json.writeValueAsString(report))
+        for (field in listOf("screenWidthPixels", "screenHeightPixels", "screenDensityDpi", "displayRotation", "screenXdpi", "screenYdpi")) {
+            assertNull(field, node.get(field))
+        }
         assertEquals(report, smile.readValue(smile.writeValueAsBytes(report), AndroidDeviceSensorAvailability::class.java))
-    }
-
-    @Test
-    fun aReportFromAnAppWithoutThePixelsPerInchReadsThemAsUnknown() {
-        val older = json.readValue(
-            """{"participantId":"p1","randomDeviceId":"d1","availableSensors":["accelerometer"],
-               "screenWidthPixels":1080,"screenHeightPixels":2400,"screenDensityDpi":420,"displayRotation":0}""",
-            AndroidDeviceSensorAvailability::class.java,
-        )
-        assertEquals(1080, older.screenWidthPixels)
-        assertNull(older.screenXdpi)
-        assertNull(older.screenYdpi)
     }
 }

@@ -1,0 +1,294 @@
+{
+  "events": [
+    {
+      "id": "019f1b67-9100-7001-8000-000000000001",
+      "day": "2026-07-01",
+      "moduleFamily": "USAGE_LIFECYCLE",
+      "issueCode": "SCREEN_TIME_ACCESS_WITHDRAWN",
+      "count": 1,
+      "firstOccurredAt": "2026-07-01T02:00:00Z",
+      "lastOccurredAt": "2026-07-01T02:00:00Z"
+    },
+    {
+      "id": "019f1b6c-24e0-7001-8000-000000000002",
+      "day": "2026-07-01",
+      "moduleFamily": "USAGE_LIFECYCLE",
+      "issueCode": "SCREEN_TIME_ACCESS_RESTORED",
+      "count": 1,
+      "firstOccurredAt": "2026-07-01T02:05:00Z",
+      "lastOccurredAt": "2026-07-01T02:05:00Z"
+    },
+    {
+      "id": "019f1b70-b8c0-7001-8000-000000000003",
+      "day": "2026-07-01",
+      "moduleFamily": "USAGE_LIFECYCLE",
+      "issueCode": "SCREEN_TIME_READ",
+      "count": 1,
+      "firstOccurredAt": "2026-07-01T02:10:00Z",
+      "lastOccurredAt": "2026-07-01T02:10:00Z",
+      "readOutcome": "READ",
+      "readTrigger": "SHORTCUTS",
+      "hoursRead": 6
+    },
+    {
+      "id": "019f1b71-a320-7001-8000-000000000004",
+      "day": "2026-07-01",
+      "moduleFamily": "USAGE_LIFECYCLE",
+      "issueCode": "SCREEN_TIME_READ",
+      "count": 1,
+      "firstOccurredAt": "2026-07-01T02:11:00Z",
+      "lastOccurredAt": "2026-07-01T02:11:00Z",
+      "readOutcome": "NO_NEW_HOURS",
+      "readTrigger": "APP_OPEN",
+      "hoursRead": 0
+    },
+    {
+      "id": "019f1b72-8d80-7001-8000-000000000005",
+      "day": "2026-07-01",
+      "moduleFamily": "USAGE_LIFECYCLE",
+      "issueCode": "SCREEN_TIME_READ",
+      "count": 1,
+      "firstOccurredAt": "2026-07-01T02:12:00Z",
+      "lastOccurredAt": "2026-07-01T02:12:00Z",
+      "readOutcome": "ACCESS_DENIED",
+      "readTrigger": "MANUAL_UPLOAD",
+      "hoursRead": 0
+    },
+    {
+      "id": "019f1b73-77e0-7001-8000-000000000006",
+      "day": "2026-07-01",
+      "moduleFamily": "USAGE_LIFECYCLE",
+      "issueCode": "SCREEN_TIME_READ",
+      "count": 1,
+      "firstOccurredAt": "2026-07-01T02:13:00Z",
+      "lastOccurredAt": "2026-07-01T02:13:00Z",
+      "readOutcome": "FAILED",
+      "readTrigger": "BACKGROUND_JOB",
+      "hoursRead": 0
+    },
+    {
+      "id": "019f1b79-e080-7001-8000-000000000007",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "BACKGROUND_REFRESH_CHANGED",
+      "count": 1,
+      "firstOccurredAt": "2026-07-01T02:20:00Z",
+      "lastOccurredAt": "2026-07-01T02:20:00Z",
+      "enabled": false
+    },
+    {
+      "id": "019f1b7a-cae0-7001-8000-000000000008",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "LOW_POWER_MODE_CHANGED",
+      "count": 1,
+      "firstOccurredAt": "2026-07-01T02:21:00Z",
+      "lastOccurredAt": "2026-07-01T02:21:00Z",
+      "enabled": true
+    },
+    {
+      "id": "019f1b83-0840-7001-8000-000000000009",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "CLOCK_CHANGED",
+      "count": 1,
+      "firstOccurredAt": "2026-07-01T02:30:00Z",
+      "lastOccurredAt": "2026-07-01T02:30:00Z",
+      "clockShiftSeconds": -3600
+    },
+    {
+      "id": "019f1b83-f2a0-7001-8000-00000000000a",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "TIME_ZONE_CHANGED",
+      "count": 1,
+      "firstOccurredAt": "2026-07-01T02:31:00Z",
+      "lastOccurredAt": "2026-07-01T02:31:00Z",
+      "timeZoneBefore": "America/Chicago",
+      "timeZoneAfter": "America/Santiago"
+    },
+    {
+      "id": "019f1b8c-3000-7001-8000-00000000000b",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "CHRONICLE_UPDATED",
+      "count": 1,
+      "firstOccurredAt": "2026-07-01T02:40:00Z",
+      "lastOccurredAt": "2026-07-01T02:40:00Z",
+      "versionBefore": "2026.12.11 (41)",
+      "versionAfter": "2026.12.19 (42)"
+    },
+    {
+      "id": "019f1b8d-1a60-7001-8000-00000000000c",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "IOS_UPDATED",
+      "count": 1,
+      "firstOccurredAt": "2026-07-01T02:41:00Z",
+      "lastOccurredAt": "2026-07-01T02:41:00Z",
+      "versionBefore": "26.1",
+      "versionAfter": "26.2"
+    },
+    {
+      "id": "019f1b9e-7f80-7001-8000-00000000000d",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "PROCESS_EXIT",
+      "count": 1,
+      "firstOccurredAt": "2026-07-01T03:00:00Z",
+      "lastOccurredAt": "2026-07-02T03:00:00Z",
+      "exitReason": "FOREGROUND_NORMAL_APP_EXIT"
+    },
+    {
+      "id": "019f1b9f-69e0-7001-8000-00000000000e",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "PROCESS_EXIT",
+      "count": 2,
+      "firstOccurredAt": "2026-07-01T03:01:00Z",
+      "lastOccurredAt": "2026-07-02T03:01:00Z",
+      "exitReason": "FOREGROUND_MEMORY_RESOURCE_LIMIT"
+    },
+    {
+      "id": "019f1ba0-5440-7001-8000-00000000000f",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "PROCESS_EXIT",
+      "count": 3,
+      "firstOccurredAt": "2026-07-01T03:02:00Z",
+      "lastOccurredAt": "2026-07-02T03:02:00Z",
+      "exitReason": "FOREGROUND_BAD_ACCESS"
+    },
+    {
+      "id": "019f1ba1-3ea0-7001-8000-000000000010",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "PROCESS_EXIT",
+      "count": 4,
+      "firstOccurredAt": "2026-07-01T03:03:00Z",
+      "lastOccurredAt": "2026-07-02T03:03:00Z",
+      "exitReason": "FOREGROUND_ABNORMAL_EXIT"
+    },
+    {
+      "id": "019f1ba2-2900-7001-8000-000000000011",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "PROCESS_EXIT",
+      "count": 5,
+      "firstOccurredAt": "2026-07-01T03:04:00Z",
+      "lastOccurredAt": "2026-07-02T03:04:00Z",
+      "exitReason": "FOREGROUND_ILLEGAL_INSTRUCTION"
+    },
+    {
+      "id": "019f1ba3-1360-7001-8000-000000000012",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "PROCESS_EXIT",
+      "count": 6,
+      "firstOccurredAt": "2026-07-01T03:05:00Z",
+      "lastOccurredAt": "2026-07-02T03:05:00Z",
+      "exitReason": "FOREGROUND_APP_WATCHDOG"
+    },
+    {
+      "id": "019f1ba3-fdc0-7001-8000-000000000013",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "PROCESS_EXIT",
+      "count": 7,
+      "firstOccurredAt": "2026-07-01T03:06:00Z",
+      "lastOccurredAt": "2026-07-02T03:06:00Z",
+      "exitReason": "BACKGROUND_NORMAL_APP_EXIT"
+    },
+    {
+      "id": "019f1ba4-e820-7001-8000-000000000014",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "PROCESS_EXIT",
+      "count": 8,
+      "firstOccurredAt": "2026-07-01T03:07:00Z",
+      "lastOccurredAt": "2026-07-02T03:07:00Z",
+      "exitReason": "BACKGROUND_MEMORY_RESOURCE_LIMIT"
+    },
+    {
+      "id": "019f1ba5-d280-7001-8000-000000000015",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "PROCESS_EXIT",
+      "count": 9,
+      "firstOccurredAt": "2026-07-01T03:08:00Z",
+      "lastOccurredAt": "2026-07-02T03:08:00Z",
+      "exitReason": "BACKGROUND_CPU_RESOURCE_LIMIT"
+    },
+    {
+      "id": "019f1ba6-bce0-7001-8000-000000000016",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "PROCESS_EXIT",
+      "count": 10,
+      "firstOccurredAt": "2026-07-01T03:09:00Z",
+      "lastOccurredAt": "2026-07-02T03:09:00Z",
+      "exitReason": "BACKGROUND_MEMORY_PRESSURE"
+    },
+    {
+      "id": "019f1ba7-a740-7001-8000-000000000017",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "PROCESS_EXIT",
+      "count": 11,
+      "firstOccurredAt": "2026-07-01T03:10:00Z",
+      "lastOccurredAt": "2026-07-02T03:10:00Z",
+      "exitReason": "BACKGROUND_BAD_ACCESS"
+    },
+    {
+      "id": "019f1ba8-91a0-7001-8000-000000000018",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "PROCESS_EXIT",
+      "count": 12,
+      "firstOccurredAt": "2026-07-01T03:11:00Z",
+      "lastOccurredAt": "2026-07-02T03:11:00Z",
+      "exitReason": "BACKGROUND_ABNORMAL_EXIT"
+    },
+    {
+      "id": "019f1ba9-7c00-7001-8000-000000000019",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "PROCESS_EXIT",
+      "count": 13,
+      "firstOccurredAt": "2026-07-01T03:12:00Z",
+      "lastOccurredAt": "2026-07-02T03:12:00Z",
+      "exitReason": "BACKGROUND_ILLEGAL_INSTRUCTION"
+    },
+    {
+      "id": "019f1baa-6660-7001-8000-00000000001a",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "PROCESS_EXIT",
+      "count": 14,
+      "firstOccurredAt": "2026-07-01T03:13:00Z",
+      "lastOccurredAt": "2026-07-02T03:13:00Z",
+      "exitReason": "BACKGROUND_APP_WATCHDOG"
+    },
+    {
+      "id": "019f1bab-50c0-7001-8000-00000000001b",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "PROCESS_EXIT",
+      "count": 15,
+      "firstOccurredAt": "2026-07-01T03:14:00Z",
+      "lastOccurredAt": "2026-07-02T03:14:00Z",
+      "exitReason": "BACKGROUND_SUSPENDED_WITH_LOCKED_FILE"
+    },
+    {
+      "id": "019f1bac-3b20-7001-8000-00000000001c",
+      "day": "2026-07-01",
+      "moduleFamily": "APP_RUNTIME",
+      "issueCode": "PROCESS_EXIT",
+      "count": 16,
+      "firstOccurredAt": "2026-07-01T03:15:00Z",
+      "lastOccurredAt": "2026-07-02T03:15:00Z",
+      "exitReason": "BACKGROUND_TASK_ASSERTION_TIMEOUT"
+    }
+  ],
+  "lossCounts": []
+}

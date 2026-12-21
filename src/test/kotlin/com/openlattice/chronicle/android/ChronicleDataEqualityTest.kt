@@ -16,7 +16,6 @@ class ChronicleDataEqualityTest {
         interactionType = "Activity Resumed",
         timestamp = OffsetDateTime.parse("2026-01-01T00:00:00Z"),
         timezone = "UTC",
-        user = "u",
         applicationLabel = "Example",
     )
 

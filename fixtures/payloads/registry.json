@@ -47,7 +47,8 @@
       "fixtureFiles": [
         "fixtures/payloads/screen-time-usage-v2/valid.json",
         "fixtures/payloads/screen-time-usage-v2/invalid-device-hour-names-an-app.json",
-        "fixtures/payloads/screen-time-usage-v2/invalid-schema-one-envelope.json"
+        "fixtures/payloads/screen-time-usage-v2/invalid-schema-one-envelope.json",
+        "fixtures/payloads/screen-time-usage-v2/valid-selection.json"
       ],
       "timeSemantics": "generatedAt/capturedAt/observationStart/observationEnd/firstPickupAt/longestActivityStart/longestActivityEnd/screenTimeUpdatedAt: ISO-8601 UTC, second precision (Swift JSONEncoder .iso8601); Swift encoder sorts keys and omits nil fields",
       "scopingFields": [
@@ -57,7 +58,7 @@
       ],
       "backendHandler": "ScreenTimeUsageUploadService",
       "backendTable": "ios_screen_time_usage",
-      "notes": "Record schema 2 of the same POST v4 .../ios/screen-time envelope: adds deviceHour rows (the whole phone's hour, with first pickup, longest activity and pickups without app activity) and categoryHour rows (one category's hour), plus screenTimeUpdatedAt and deviceModel on every row. The app sends it only to a server whose upload reply names schema 2 in X-Chronicle-Screen-Time-Schema; otherwise it sends the screen-time-usage (schema 1) shape."
+      "notes": "Record schema 2 of the same POST v4 .../ios/screen-time envelope: adds deviceHour rows (the whole phone's hour, with first pickup, longest activity and pickups without app activity) and categoryHour rows (one category's hour), plus screenTimeUpdatedAt and deviceModel on every row. Since 19 Dec a selection row records how many apps, categories and web domains the participant selected and when the selection changed (valid-selection.json). The app sends it only to a server whose upload reply names schema 2 in X-Chronicle-Screen-Time-Schema; otherwise it sends the screen-time-usage (schema 1) shape."
     },
     {
       "family": "device-settings",
@@ -422,7 +423,7 @@
       ],
       "backendHandler": "AppDataUploadService",
       "backendTable": "chronicle_usage_events",
-      "notes": "The usage array can also carry activity class, device lifecycle and user identification."
+      "notes": "App Usage rows only. The activity class is In-App Sections (android-in-app-sections) and the prompt answer Shared Device Use (android-shared-device-use); serviceClass is set on types 19 and 20, standbyBucket on type 11."
     },
     {
       "family": "android-upload-diagnostics",
@@ -445,7 +446,7 @@
     },
     {
       "family": "android-sensor-availability",
-      "collectionSource": "android_sensor_availability",
+      "collectionSource": null,
       "payloadSchemaVersion": 1,
       "jvmClass": "com.openlattice.chronicle.android.AndroidDeviceSensorAvailability",
       "fixtureFiles": [
@@ -460,11 +461,11 @@
       ],
       "backendHandler": "AndroidSensorAvailabilityRepository",
       "backendTable": "android_device_sensor_availability",
-      "notes": "Send a single device capability report."
+      "notes": "Operational report, not a setting: the hardware-sensor list, sent only while the study has a hardware sensor on. Its screen fields moved to Settings History (device-settings)."
     },
     {
       "family": "ios-upload-diagnostics",
-      "collectionSource": null,
+      "collectionSource": "ios_chronicle_diagnostics",
       "payloadSchemaVersion": 1,
       "jvmClass": "com.openlattice.chronicle.collection.IosUploadDiagnostics",
       "fixtureFiles": [
@@ -472,7 +473,9 @@
         "fixtures/payloads/ios-upload-diagnostics/invalid-interval.json",
         "fixtures/payloads/ios-upload-diagnostics/invalid-counter.json",
         "fixtures/payloads/ios-upload-diagnostics/valid-release.json",
-        "fixtures/payloads/ios-upload-diagnostics/invalid-release.json"
+        "fixtures/payloads/ios-upload-diagnostics/invalid-release.json",
+        "fixtures/payloads/ios-upload-diagnostics/valid-chronicle-diagnostics.json",
+        "fixtures/payloads/ios-upload-diagnostics/invalid-read-without-trigger.json"
       ],
       "timeSemantics": "Point events or complete intervals. Cumulative counters are keyed by UTC day.",
       "scopingFields": [
@@ -481,8 +484,8 @@
         "sourceRandomDeviceId"
       ],
       "backendHandler": "UploadDiagnosticsUploadService",
-      "backendTable": "upload_diagnostics",
-      "notes": "Operational iOS delivery evidence outside study-selectable sources."
+      "backendTable": "ios_upload_diagnostics",
+      "notes": "iPhone Chronicle Diagnostics (ios_chronicle_diagnostics): delivery failures, cumulative loss counts, release spans, and since 19 Dec Screen Time access changes, read attempts with outcome and trigger, Background App Refresh, Low Power Mode, every MetricKit exit reason, clock and time zone changes and Chronicle and iOS version changes (valid-chronicle-diagnostics.json)."
     },
     {
       "family": "android-release-diagnostics",
@@ -502,6 +505,82 @@
       "backendHandler": "UploadDiagnosticsUploadService",
       "backendTable": "release_spans",
       "notes": "Android operational reports independent of the existing event array."
+    },
+    {
+      "family": "android-system-events",
+      "collectionSource": "android_device_lifecycle",
+      "payloadSchemaVersion": 1,
+      "jvmClass": "com.openlattice.chronicle.collection.AndroidSystemEvent",
+      "fixtureFiles": [
+        "fixtures/payloads/android-system-events/valid.json",
+        "fixtures/payloads/android-system-events/invalid-usage-identity.json"
+      ],
+      "timeSemantics": "timestamps: OffsetDateTime ISO-8601 with offset; timezone carries the device-local zone id",
+      "scopingFields": [
+        "studyId",
+        "participantId",
+        "sourceRandomDeviceId"
+      ],
+      "backendHandler": "AndroidSystemEventsUploadService",
+      "backendTable": "android_system_events",
+      "notes": "System Events: usage-log types 15-18 and 26-29 with usage identity, and Chronicle's own system rows."
+    },
+    {
+      "family": "android-in-app-sections",
+      "collectionSource": "android_usage_events_activity_class",
+      "payloadSchemaVersion": 1,
+      "jvmClass": "com.openlattice.chronicle.collection.AndroidInAppSection",
+      "fixtureFiles": [
+        "fixtures/payloads/android-in-app-sections/valid.json",
+        "fixtures/payloads/android-in-app-sections/invalid-event-type.json"
+      ],
+      "timeSemantics": "timestamps: OffsetDateTime ISO-8601 with offset; timezone carries the device-local zone id",
+      "scopingFields": [
+        "studyId",
+        "participantId",
+        "sourceRandomDeviceId"
+      ],
+      "backendHandler": "AndroidInAppSectionsUploadService",
+      "backendTable": "android_in_app_sections",
+      "notes": "In-App Sections: activity class of App Usage rows of types 1, 2 and 23, joined by clientEventId."
+    },
+    {
+      "family": "android-shared-device-use",
+      "collectionSource": "android_user_identification",
+      "payloadSchemaVersion": 1,
+      "jvmClass": "com.openlattice.chronicle.collection.AndroidSharedDeviceUseAnswer",
+      "fixtureFiles": [
+        "fixtures/payloads/android-shared-device-use/valid.json",
+        "fixtures/payloads/android-shared-device-use/invalid-answer.json"
+      ],
+      "timeSemantics": "timestamps: OffsetDateTime ISO-8601 with offset; timezone carries the device-local zone id",
+      "scopingFields": [
+        "studyId",
+        "participantId",
+        "sourceRandomDeviceId"
+      ],
+      "backendHandler": "AndroidSharedDeviceUseUploadService",
+      "backendTable": "android_shared_device_use",
+      "notes": "Shared Device Use: answered prompts and the usage span each labels."
+    },
+    {
+      "family": "android-notifications",
+      "collectionSource": "android_notifications",
+      "payloadSchemaVersion": 1,
+      "jvmClass": "com.openlattice.chronicle.collection.AndroidNotificationEntry",
+      "fixtureFiles": [
+        "fixtures/payloads/android-notifications/valid.json",
+        "fixtures/payloads/android-notifications/invalid-event-type.json"
+      ],
+      "timeSemantics": "timestamps: OffsetDateTime ISO-8601 with offset; timezone carries the device-local zone id",
+      "scopingFields": [
+        "studyId",
+        "participantId",
+        "sourceRandomDeviceId"
+      ],
+      "backendHandler": "AndroidNotificationsUploadService",
+      "backendTable": "android_notifications",
+      "notes": "Notifications: usage-log types 10 and 12."
     }
   ]
 }

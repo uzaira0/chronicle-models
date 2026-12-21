@@ -26,7 +26,7 @@ class PolymorphicTypeAllowlistTest {
             """[{"@class":"com.openlattice.chronicle.android.ChronicleUsageEvent",
             "appPackageName":"com.example",
             "interactionType":"Move to Foreground","timestamp":"2026-07-01T12:00:00Z","timezone":"UTC",
-            "user":"u","applicationLabel":"Example"}]""",
+            "applicationLabel":"Example"}]""",
             ChronicleData::class.java,
         )
         val written = mapper.readTree(mapper.writeValueAsString(upload))

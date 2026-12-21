@@ -48,4 +48,30 @@
   "alarmVolume" : null,
   "alarmVolumeMax" : null,
   "ringerMode" : null
+}, {
+  "id" : "019f1ca5-d600-7000-8000-000000000005",
+  "timestamp" : "2026-07-01T12:02:00Z",
+  "timezone" : "UTC",
+  "trigger" : "CONFIGURATION_CHANGE",
+  "configurationChanges" : [ "orientation", "screenLayout" ],
+  "screenTimeoutMillis" : 30000,
+  "stayAwakeWhileCharging" : false,
+  "autoTime" : true,
+  "autoTimeZone" : true,
+  "screenLockSet" : true,
+  "chronicleBatteryOptimized" : false,
+  "dataSaverEnabled" : false,
+  "homeScreenApp" : "com.example.launcher",
+  "screenWidthPixels" : 1080,
+  "screenHeightPixels" : 2400,
+  "screenDensityDpi" : 420,
+  "screenXdpi" : 409.432,
+  "screenYdpi" : 411.891,
+  "displayRotation" : 1
+}, {
+  "id" : "00000000-0000-4000-8000-000000000023",
+  "timestamp" : "2026-07-01T12:03:00Z",
+  "timezone" : "UTC",
+  "trigger" : "BATTERY_SAVER_ON",
+  "batterySaver" : true
 } ]

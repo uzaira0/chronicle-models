@@ -2,6 +2,7 @@ package com.openlattice.chronicle.collection
 
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonSubTypes
 import com.fasterxml.jackson.annotation.JsonTypeInfo
 import com.fasterxml.jackson.core.JsonParser
@@ -173,6 +174,16 @@ public sealed interface PlatformCollectionSettings {
 
     /** Every active source of [platform] with its effective setting. */
     public val sources: Map<out CollectionSource, SourceSetting>
+
+    /** Hours of silence after which the phone shows the silence form; null when the study does not use it. */
+    public val silentAfterHours: Int?
+
+    /**
+     * The study's Original Chronicle switch ([com.openlattice.chronicle.study.CollectionModeSetting.originalChronicle]):
+     * collect exactly as previous Chronicle. On Android every usage-log type goes to App Usage ([usageLogSource]) with no
+     * service class or standby bucket; on both phones every type new since previous Chronicle is off in [sources].
+     */
+    public val originalChronicle: Boolean
 }
 
 /** The android projection. A reader ignores source ids and fields it does not know. */
@@ -181,6 +192,13 @@ public data class AndroidCollectionSettings(
     override val version: Int,
     override val settingsVersion: Int,
     override val sources: Map<AndroidCollectionSource, AndroidSourceSetting>,
+    /**
+     * The study's SilenceForm length ([com.openlattice.chronicle.study.SilenceFormSetting.silentAfterHours]): the phone
+     * shows the silence form after sending nothing for this many hours. Absent when the study does not use the form.
+     */
+    @get:JsonInclude(JsonInclude.Include.NON_NULL)
+    override val silentAfterHours: Int? = null,
+    override val originalChronicle: Boolean = false,
 ) : PlatformCollectionSettings {
     override val platform: CollectionPlatform get() = CollectionPlatform.android
 }
@@ -191,6 +209,13 @@ public data class IosCollectionSettings(
     override val version: Int,
     override val settingsVersion: Int,
     override val sources: Map<IosCollectionSource, IosSourceSetting>,
+    /**
+     * The study's SilenceForm length ([com.openlattice.chronicle.study.SilenceFormSetting.silentAfterHours]): the phone
+     * shows the silence form after sending nothing for this many hours. Absent when the study does not use the form.
+     */
+    @get:JsonInclude(JsonInclude.Include.NON_NULL)
+    override val silentAfterHours: Int? = null,
+    override val originalChronicle: Boolean = false,
 ) : PlatformCollectionSettings {
     override val platform: CollectionPlatform get() = CollectionPlatform.ios
 }
@@ -281,13 +306,26 @@ private fun JsonNode.requiredInt(field: String, context: DeserializationContext,
     return value!!.intValue()
 }
 
+private fun JsonNode.optionalInt(field: String, context: DeserializationContext, owner: Class<*>): Int? {
+    val value = get(field)?.takeUnless { it.isNull } ?: return null
+    if (!value.canConvertToInt()) context.reportInputMismatch<Any>(owner, "$field must be an integer")
+    return value.intValue()
+}
+
+private fun JsonNode.optionalBoolean(field: String, context: DeserializationContext, owner: Class<*>): Boolean {
+    val value = get(field)?.takeUnless { it.isNull } ?: return false
+    if (!value.isBoolean) context.reportInputMismatch<Any>(owner, "$field must be a boolean")
+    return value.booleanValue()
+}
+
 internal class AndroidCollectionSettingsDeserializer : JsonDeserializer<AndroidCollectionSettings>() {
     override fun deserialize(parser: JsonParser, context: DeserializationContext): AndroidCollectionSettings {
         val owner = AndroidCollectionSettings::class.java
         val (node, sources) = parser.sourcesNode(context, owner, required = true)
         val read = readSourceMap(context, sources, AndroidCollectionSource::fromIdOrNull, AndroidSourceSetting::class.java)
         return AndroidCollectionSettings(node.requiredInt("version", context, owner),
-            node.requiredInt("settingsVersion", context, owner), read.sources)
+            node.requiredInt("settingsVersion", context, owner), read.sources, node.optionalInt("silentAfterHours", context, owner),
+            node.optionalBoolean("originalChronicle", context, owner))
     }
 }
 
@@ -297,6 +335,7 @@ internal class IosCollectionSettingsDeserializer : JsonDeserializer<IosCollectio
         val (node, sources) = parser.sourcesNode(context, owner, required = true)
         val read = readSourceMap(context, sources, IosCollectionSource::fromIdOrNull, IosSourceSetting::class.java)
         return IosCollectionSettings(node.requiredInt("version", context, owner),
-            node.requiredInt("settingsVersion", context, owner), read.sources)
+            node.requiredInt("settingsVersion", context, owner), read.sources, node.optionalInt("silentAfterHours", context, owner),
+            node.optionalBoolean("originalChronicle", context, owner))
     }
 }

@@ -1,0 +1,14 @@
+[
+  {
+    "clientEventId": "019f1ca5-d600-7000-8000-000000000301",
+    "appPackageName": "org.example.chat",
+    "applicationLabel": "Chat",
+    "interactionType": "Notification Interruption",
+    "eventType": 12,
+    "timestamp": "2026-07-01T12:00:00Z",
+    "timezone": "UTC",
+    "timezoneProvenance": "observed_change_log",
+    "usageIdentityVersion": 2,
+    "uncertainReread": false
+  }
+]

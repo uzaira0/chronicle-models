@@ -6,10 +6,34 @@
     "eventType": 1,
     "timestamp": "2026-07-01T12:00:00Z",
     "timezone": "UTC",
-    "user": "fixture",
     "applicationLabel": "Example",
-    "activityClass": "org.example.fixture.Main",
     "clientEventId": "019f1ca5-d600-7000-8000-000000000001",
+    "usageIdentityVersion": 2,
+    "uncertainReread": false
+  },
+  {
+    "@class": "com.openlattice.chronicle.android.ChronicleUsageEvent",
+    "appPackageName": "org.example.music",
+    "interactionType": "Foreground Service Start",
+    "eventType": 19,
+    "timestamp": "2026-07-01T12:01:00Z",
+    "timezone": "UTC",
+    "applicationLabel": "Music",
+    "serviceClass": "org.example.music.PlaybackService",
+    "clientEventId": "019f1ca5-d600-7000-8000-000000000002",
+    "usageIdentityVersion": 2,
+    "uncertainReread": false
+  },
+  {
+    "@class": "com.openlattice.chronicle.android.ChronicleUsageEvent",
+    "appPackageName": "org.example.fixture",
+    "interactionType": "Standby Bucket Changed",
+    "eventType": 11,
+    "timestamp": "2026-07-01T12:02:00Z",
+    "timezone": "UTC",
+    "applicationLabel": "Example",
+    "standbyBucket": 20,
+    "clientEventId": "019f1ca5-d600-7000-8000-000000000003",
     "usageIdentityVersion": 2,
     "uncertainReread": false
   }

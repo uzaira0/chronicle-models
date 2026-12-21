@@ -65,7 +65,6 @@ public class Study(
     @field:Pattern(regexp = "^[a-zA-Z]+$", message = "Storage name must contain only alphabetic characters")
     public var storage: String = ChronicleStorage.CHRONICLE.id,
 
-    @field:Valid
     public val settings: StudySettings = initialSettings(title),
 
     public val modules: Map<StudyFeature, Any> = mapOf(),
@@ -76,6 +75,13 @@ public class Study(
     @get:JsonIgnore
     public val settingsRevision: Long = 0,
 ) : AbstractSecurableObject(studyId, title, description) {
+    /**
+     * Each setting for Bean Validation. `@Valid` belongs on a type argument, and [StudySettings] is a map class with
+     * none at [settings]: on that property hibernate-validator logs HV000271 for the deprecated form.
+     */
+    @get:JsonIgnore
+    public val settingsByType: Map<StudySettingType, @Valid StudySetting> get() = settings
+
     public companion object {
         /***
          * Only accept certain fields during deserialization.

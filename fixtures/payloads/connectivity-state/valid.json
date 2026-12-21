@@ -16,4 +16,12 @@
   "connected" : false,
   "metered" : null,
   "validated" : null
+}, {
+  "id" : "00000000-0000-4000-8000-0000000000b3",
+  "timestamp" : "2026-07-01T12:02:00Z",
+  "timezone" : "UTC",
+  "eventType" : "AIRPLANE_MODE_CHANGED",
+  "transport" : "NONE",
+  "connected" : false,
+  "airplaneMode" : true
 } ]

@@ -8,5 +8,69 @@
     "firstOccurredAt": "2026-07-01T12:00:00Z",
     "lastOccurredAt": "2026-07-01T12:00:00Z",
     "httpStatus": 503
+  },
+  {
+    "day": "2026-07-01",
+    "count": 1,
+    "firstOccurredAt": "2026-07-01T12:00:00Z",
+    "lastOccurredAt": "2026-07-01T12:00:00Z",
+    "id": "00000000-0000-4000-8000-000000000104",
+    "moduleFamily": "APP_RUNTIME",
+    "issueCode": "PROCESS_EXIT",
+    "exitReason": "REASON_LOW_MEMORY"
+  },
+  {
+    "day": "2026-07-01",
+    "count": 1,
+    "firstOccurredAt": "2026-07-01T12:00:00Z",
+    "lastOccurredAt": "2026-07-01T12:00:00Z",
+    "id": "00000000-0000-4000-8000-000000000105",
+    "moduleFamily": "APP_RUNTIME",
+    "issueCode": "CHRONICLE_UPDATED",
+    "appVersionBefore": "2026.12.11",
+    "appVersionAfter": "2026.12.19"
+  },
+  {
+    "day": "2026-07-01",
+    "count": 1,
+    "firstOccurredAt": "2026-07-01T12:00:00Z",
+    "lastOccurredAt": "2026-07-01T12:00:00Z",
+    "id": "00000000-0000-4000-8000-000000000106",
+    "moduleFamily": "USAGE_LIFECYCLE",
+    "issueCode": "USAGE_LOG_READ",
+    "readWindowStart": "2026-07-01T11:00:00Z",
+    "readWindowEnd": "2026-07-01T12:00:00Z",
+    "rowsReturned": 412
+  },
+  {
+    "day": "2026-07-01",
+    "count": 1,
+    "firstOccurredAt": "2026-07-01T12:00:00Z",
+    "lastOccurredAt": "2026-07-01T12:00:00Z",
+    "id": "00000000-0000-4000-8000-000000000107",
+    "moduleFamily": "APP_RUNTIME",
+    "issueCode": "CHRONICLE_STANDBY_BUCKET",
+    "standbyBucket": 10
+  },
+  {
+    "day": "2026-07-01",
+    "count": 1,
+    "firstOccurredAt": "2026-07-01T12:00:00Z",
+    "lastOccurredAt": "2026-07-01T12:00:00Z",
+    "id": "00000000-0000-4000-8000-000000000108",
+    "moduleFamily": "APP_RUNTIME",
+    "issueCode": "CHRONICLE_BACKGROUND_RESTRICTION",
+    "backgroundRestricted": false
+  },
+  {
+    "day": "2026-07-01",
+    "count": 1,
+    "firstOccurredAt": "2026-07-01T12:00:00Z",
+    "lastOccurredAt": "2026-07-01T12:00:00Z",
+    "id": "00000000-0000-4000-8000-000000000109",
+    "moduleFamily": "SHARED_DEVICE_USE",
+    "issueCode": "SHARED_DEVICE_PROMPT",
+    "promptId": "019f1ca5-d600-7000-8000-0000000000aa",
+    "promptOutcome": "DISMISSED"
   }
 ]

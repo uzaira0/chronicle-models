@@ -7,6 +7,9 @@ import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.util.UUID
 
+/** What happened to one Shared Device Use prompt (Chronicle Diagnostics, SHARED_DEVICE_PROMPT). */
+public enum class SharedDevicePromptOutcome { SHOWN, ANSWERED, DISMISSED, UNANSWERED }
+
 /** Why the phone withheld a capture, reported without its identity or contents. */
 public enum class AndroidCaptureHoldReason {
     ORIGINAL_AUTHORIZATION_MISSING,
@@ -49,6 +52,22 @@ public data class AndroidUploadDiagnosticEvent(
     public val errorType: String? = null,
     /** For SAMPLE_QUARANTINED, the reason captures were held when the phone observed this count. */
     public val captureHoldReason: AndroidCaptureHoldReason? = null,
+    /** PROCESS_EXIT: the ApplicationExitInfo reason name (EXIT_SELF, LOW_MEMORY, USER_STOPPED and so on). */
+    public val exitReason: String? = null,
+    /** CHRONICLE_UPDATED: the version before and after. */
+    public val appVersionBefore: String? = null,
+    public val appVersionAfter: String? = null,
+    /** USAGE_LOG_READ: the queryEvents window and the rows it returned. */
+    public val readWindowStart: OffsetDateTime? = null,
+    public val readWindowEnd: OffsetDateTime? = null,
+    public val rowsReturned: Int? = null,
+    /** CHRONICLE_STANDBY_BUCKET: Chronicle's own standby bucket (UsageStatsManager.getAppStandbyBucket). */
+    public val standbyBucket: Int? = null,
+    /** CHRONICLE_BACKGROUND_RESTRICTION: ActivityManager.isBackgroundRestricted for Chronicle. */
+    public val backgroundRestricted: Boolean? = null,
+    /** SHARED_DEVICE_PROMPT: the prompt and what happened to it. */
+    public val promptId: String? = null,
+    public val promptOutcome: SharedDevicePromptOutcome? = null,
 ) {
     init {
         require(runCatching { UUID.fromString(id) }.isSuccess) { "Diagnostic id must be a UUID" }
@@ -69,6 +88,21 @@ public data class AndroidUploadDiagnosticEvent(
         require(captureHoldReason == null || issueCode == AndroidUploadIssueCode.SAMPLE_QUARANTINED.name) {
             "A capture hold reason requires SAMPLE_QUARANTINED"
         }
+        fun requiredFor(code: AndroidUploadIssueCode, present: Boolean) =
+            require(present == (issueCode == code.name)) { "${code.name} detail fields are set exactly on ${code.name}" }
+        requiredFor(AndroidUploadIssueCode.PROCESS_EXIT, exitReason != null)
+        requiredFor(AndroidUploadIssueCode.CHRONICLE_UPDATED, appVersionAfter != null)
+        requiredFor(AndroidUploadIssueCode.USAGE_LOG_READ, readWindowStart != null && readWindowEnd != null && rowsReturned != null)
+        requiredFor(AndroidUploadIssueCode.CHRONICLE_STANDBY_BUCKET, standbyBucket != null)
+        requiredFor(AndroidUploadIssueCode.CHRONICLE_BACKGROUND_RESTRICTION, backgroundRestricted != null)
+        requiredFor(AndroidUploadIssueCode.SHARED_DEVICE_PROMPT, promptId != null && promptOutcome != null)
+        require(appVersionBefore == null || appVersionAfter != null) { "appVersionBefore requires appVersionAfter" }
+        require(rowsReturned == null || rowsReturned >= 0) { "rowsReturned must be non-negative" }
+        require(readWindowStart == null || readWindowEnd == null || !readWindowEnd.isBefore(readWindowStart)) {
+            "A usage-log read window cannot end before it starts"
+        }
+        require(exitReason == null || exitReason.length <= MAX_ISSUE_CODE_LENGTH) { "exitReason is too long" }
+        require(promptId == null || promptId.length <= MAX_ISSUE_CODE_LENGTH) { "promptId is too long" }
     }
 
     /** A code this build does not know, from a newer app, is stored as UNRECOGNIZED_ISSUE instead of refusing the batch. */
@@ -96,6 +130,7 @@ public data class AndroidUploadDiagnosticEvent(
             "APP_NETWORK",
             "DEVICE_SETTINGS",
             "LOCAL_STORE",
+            "SHARED_DEVICE_USE",
         )
     }
 }

@@ -1,6 +1,7 @@
 package com.openlattice.chronicle.sources
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.openlattice.chronicle.ChronicleFields
 import jakarta.validation.constraints.NotBlank
@@ -46,5 +47,12 @@ public data class AndroidDevice(
     @param:JsonProperty(ChronicleFields.ADDITIONAL_INFO) val additionalInfo: Map<String, Any> = mapOf(),
 
     @field:Size(max = 500, message = "FCM registration token exceeds maximum length")
-    @param:JsonProperty(ChronicleFields.FCM_REGISTRATION_TOKEN) val fcmRegistrationToken: String = ""
+    @param:JsonProperty(ChronicleFields.FCM_REGISTRATION_TOKEN) val fcmRegistrationToken: String = "",
+
+    /**
+     * The participant's answer at enrollment to whether anyone else uses this phone. Null when the record was not
+     * made by enrollment; then it is left out of the stored JSON, so older stored rows read and write unchanged.
+     */
+    @get:JsonInclude(JsonInclude.Include.NON_NULL)
+    val sharedDevice: Boolean? = null,
 ) : SourceDevice

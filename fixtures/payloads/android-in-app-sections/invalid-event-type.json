@@ -1,0 +1,10 @@
+[
+  {
+    "clientEventId": "019f1ca5-d600-7000-8000-000000000002",
+    "appPackageName": "org.example.music",
+    "eventType": 19,
+    "timestamp": "2026-07-01T12:01:00Z",
+    "timezone": "UTC",
+    "activityClass": "org.example.music.PlaybackService"
+  }
+]

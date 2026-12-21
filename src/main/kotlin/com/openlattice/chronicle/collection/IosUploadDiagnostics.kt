@@ -17,9 +17,24 @@ public data class IosUploadDiagnostics(
     }
 }
 
-private val intervalIssues = setOf("APP_CRASH", "APP_ANR", "USAGE_HISTORY_EXPIRED")
-private val pointIssues = setOf("UPLOAD_FAILURE", "SAMPLE_QUARANTINED", "COLLECTION_PAUSED_STORAGE", "LOCAL_WRITE_FAILED")
+private val intervalIssues = setOf("APP_CRASH", "APP_ANR", "USAGE_HISTORY_EXPIRED", "PROCESS_EXIT")
+private val pointIssues = setOf(
+    "UPLOAD_FAILURE", "SAMPLE_QUARANTINED", "COLLECTION_PAUSED_STORAGE", "LOCAL_WRITE_FAILED",
+    "SCREEN_TIME_ACCESS_WITHDRAWN", "SCREEN_TIME_ACCESS_RESTORED", "SCREEN_TIME_READ", "BACKGROUND_REFRESH_CHANGED",
+    "LOW_POWER_MODE_CHANGED", "CLOCK_CHANGED", "TIME_ZONE_CHANGED", "CHRONICLE_UPDATED", "IOS_UPDATED",
+)
 
+/** What started a Screen Time read on iPhone (Chronicle Diagnostics, SCREEN_TIME_READ). */
+public enum class IosReadTrigger { SHORTCUTS, APP_OPEN, MANUAL_UPLOAD, BACKGROUND_JOB }
+
+/** How a Screen Time read ended. */
+public enum class IosReadOutcome { READ, NO_NEW_HOURS, ACCESS_DENIED, FAILED }
+
+/**
+ * One iPhone Chronicle Diagnostics occurrence. Interval codes (APP_CRASH, APP_ANR, USAGE_HISTORY_EXPIRED and
+ * PROCESS_EXIT, which counts one MetricKit exit reason over one MetricKit interval) span firstOccurredAt to
+ * lastOccurredAt; the rest are one instant. Each detail field is set exactly on its code.
+ */
 public data class UploadDiagnosticEvent(
     public val id: UUID,
     public val day: LocalDate,
@@ -29,6 +44,22 @@ public data class UploadDiagnosticEvent(
     public val firstOccurredAt: OffsetDateTime,
     public val lastOccurredAt: OffsetDateTime,
     public val httpStatus: Int? = null,
+    /** PROCESS_EXIT: the MetricKit MXAppExitMetric reason (normal app exit, memory limit, watchdog, background task timeout and so on). */
+    public val exitReason: String? = null,
+    /** SCREEN_TIME_READ: outcome, trigger and hours read. */
+    public val readOutcome: IosReadOutcome? = null,
+    public val readTrigger: IosReadTrigger? = null,
+    public val hoursRead: Int? = null,
+    /** BACKGROUND_REFRESH_CHANGED and LOW_POWER_MODE_CHANGED: the new state. */
+    public val enabled: Boolean? = null,
+    /** CHRONICLE_UPDATED and IOS_UPDATED: the version before and after. */
+    public val versionBefore: String? = null,
+    public val versionAfter: String? = null,
+    /** CLOCK_CHANGED: wall clock minus uptime after the change, minus the same before it. */
+    public val clockShiftSeconds: Long? = null,
+    /** TIME_ZONE_CHANGED: the zone before and after. */
+    public val timeZoneBefore: String? = null,
+    public val timeZoneAfter: String? = null,
 ) {
     init {
         require(id.version() == 7 && id.variant() == 2)
@@ -40,6 +71,16 @@ public data class UploadDiagnosticEvent(
         } else {
             require(issueCode in pointIssues && firstOccurredAt.isEqual(lastOccurredAt))
         }
+        require((issueCode == "PROCESS_EXIT") == (exitReason != null))
+        require((issueCode == "SCREEN_TIME_READ") == (readOutcome != null && readTrigger != null && hoursRead != null))
+        require((issueCode == "BACKGROUND_REFRESH_CHANGED" || issueCode == "LOW_POWER_MODE_CHANGED") == (enabled != null))
+        require((issueCode == "CHRONICLE_UPDATED" || issueCode == "IOS_UPDATED") == (versionAfter != null))
+        require(versionBefore == null || versionAfter != null)
+        require((issueCode == "CLOCK_CHANGED") == (clockShiftSeconds != null))
+        require((issueCode == "TIME_ZONE_CHANGED") == (timeZoneAfter != null))
+        require(timeZoneBefore == null || timeZoneAfter != null)
+        require(hoursRead == null || hoursRead >= 0)
+        listOfNotNull(exitReason, versionBefore, versionAfter, timeZoneBefore, timeZoneAfter).forEach { require(it.length <= 128) }
     }
 }
 

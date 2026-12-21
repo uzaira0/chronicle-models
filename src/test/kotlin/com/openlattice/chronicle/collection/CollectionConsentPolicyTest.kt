@@ -95,7 +95,11 @@ class CollectionConsentPolicyTest {
             collectionIsHalted(settings, listOf(settings), ios, accepted, setOf(IosCollectionSource.SCREEN_TIME)))
         assertEquals("not enabled", true,
             collectionIsHalted(settings, listOf(settings), ios, accepted, setOf(IosCollectionSource.PEDOMETER)))
-        assertEquals("not consent-gated", false, collectionIsHalted(settings, listOf(settings), android, emptyMap(),
-            setOf(AndroidCollectionSource.UPLOAD_DIAGNOSTICS)))
+        val diagnostics = AndroidCollectionSource.UPLOAD_DIAGNOSTICS
+        assertEquals(true, collectionIsHalted(settings, listOf(settings), android, emptyMap(), setOf(diagnostics)))
+        for (decision in listOf(IssuedCollectionDecisionState.DECLINED, IssuedCollectionDecisionState.ACCEPTED)) {
+            assertEquals(decision != IssuedCollectionDecisionState.ACCEPTED, collectionIsHalted(settings, listOf(settings),
+                android, mapOf(diagnostics to IssuedCollectionDecision(decision, 1)), setOf(diagnostics)))
+        }
     }
 }
