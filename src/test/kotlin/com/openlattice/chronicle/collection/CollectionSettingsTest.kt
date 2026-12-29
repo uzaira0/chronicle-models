@@ -25,6 +25,15 @@ class CollectionSettingsTest {
 
     // ===== Effective settings and defaults =====
 
+    @Test fun existingSurveySettingsKeepIphoneSurveysOffUntilEnabled() {
+        val legacy = """{"@class":"com.openlattice.chronicle.study.AppUsageSurveySetting","appUsageFrequency":"HOURLY"}"""
+        val survey = json.readValue(legacy, AppUsageSurveySetting::class.java)
+        assertFalse(survey.iosEnabled)
+        assertEquals("HOURLY", survey.appUsageFrequency.name)
+        val enabled = survey.copy(iosEnabled = true)
+        assertEquals(enabled, json.readValue(json.writeValueAsString(enabled), AppUsageSurveySetting::class.java))
+    }
+
     @Test fun anOmittedSourceTakesItsOntologyDefault() {
         val defaults = CollectionSettings.defaults()
         assertEquals(AndroidCollectionSource.activeSources, defaults.android.effectiveSources().keys)

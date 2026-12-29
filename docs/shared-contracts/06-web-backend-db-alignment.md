@@ -118,5 +118,6 @@ Each module table must document:
 - Flyway migrations apply from empty database.
 - RLS policies exist for tables that expose participant/study-scoped data.
 - Idempotency behavior rejects duplicates or preserves deterministic upsert semantics.
-- Export queries include every stored dataset in `DataDownloadService.COLLECTION_EXPORTS` plus usage events, Android data, app-usage surveys and upload diagnostics. `IOSScreenTime` exports the newest capture per app/domain window from `ios_screen_time_usage`; dedicated Android collection datasets and availability reports have their own export lanes. `CollectionModuleCoverageMatrixTest` derives eligibility from the complete lane map. See the [researcher data dictionary](../../../docs/PILOT-DATA.md#ios-screen-time) for Screen Time columns.
+- Export queries include every stored dataset in `DataDownloadService.COLLECTION_EXPORTS` plus usage events, Android data, app-usage surveys and upload diagnostics. Dedicated Android collection datasets and availability reports have their own downloads. `CollectionModuleCoverageMatrixTest` checks the mapping.
+- `IosScreenTime` exports the newest capture for each item and observation window. `IosScreenTime15Min` compares readings of those totals near quarter-hour boundaries. Both use the same Screen Time source. See the [researcher data dictionary](../../../docs/PILOT-DATA.md#ios-screen-time) for the hourly and derived columns.
 - Migration rollback guidance exists for each tranche even if Flyway rollback is operational rather than automated.
